@@ -1,0 +1,24 @@
+# M2 scales 1,000 subscriptions with the same 1,000-event phase at every N.
+# SUB setup is outside timing. Event RNG seed is generator seed + 1 (43), so
+# the event-type sequence is consistent at every subscription scale.
+W1 subs=1000 events=1000 seed=42 event_seed=43
+W1 subs=10000 events=1000 seed=42 event_seed=43
+W1 subs=100000 events=1000 seed=42 event_seed=43
+W1 subs=1000000 events=1000 seed=42 event_seed=43
+
+W2 subs=1000 events=1000 seed=42 event_seed=43
+W2 subs=10000 events=1000 seed=42 event_seed=43
+W2 subs=100000 events=1000 seed=42 event_seed=43
+W2 subs=1000000 events=1000 seed=42 event_seed=43
+
+W3 subs=1000 events=1000 seed=42 event_seed=43
+W3 subs=10000 events=1000 seed=42 event_seed=43
+W3 subs=100000 events=1000 seed=42 event_seed=43
+W3 subs=1000000 events=1000 seed=42 event_seed=43
+
+M3_W1 subs=100000 events=10000 seed=42 event_seed=43
+M3_W2 subs=100000 events=10000 seed=42 event_seed=43
+M3_W3 subs=100000 events=10000 seed=42 event_seed=43
+
+M4 subs=100000 events=10000 seed=42
+PENDING subs=100000 pending_deliveries=100000 seed=42

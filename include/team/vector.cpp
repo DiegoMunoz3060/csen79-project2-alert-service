@@ -115,6 +115,11 @@ using std::size_t;
     }
 
     template <typename T>
+    size_t vector<T>::capacity() const {
+        return cap_;
+    }
+
+    template <typename T>
     bool vector<T>::empty() const {
         return size_ == 0;
     }

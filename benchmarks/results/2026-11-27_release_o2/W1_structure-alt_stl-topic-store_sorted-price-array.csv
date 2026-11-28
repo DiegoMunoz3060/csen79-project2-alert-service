@@ -1,0 +1,5 @@
+team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,comparisons,visits,allocations,moves,extra,build_flags,seed,subscriptions,events
+team,alerts,W1,alt,11000,replay,5,3.02046e+06,274.587,22357,28176,111,89341,candidates=42462;pops=3772;pushes=3803;returned=109,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000,10000
+team,alerts,W1,alt,20000,replay,5,4.03917e+07,2019.59,35453,95763,589,1003252,candidates=459600;pops=51338;pushes=51751;returned=1165,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,10000,10000
+team,alerts,W1,alt,110000,replay,5,6.25359e+08,5685.09,173436,806396,1410,9745626,candidates=4381496;pops=551639;pushes=555929;returned=11153,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W1,alt,1010000,replay,5,1.58001e+10,15643.7,1646816,8036946,1750,108791990,candidates=44746233;pops=5554842;pushes=5599021;returned=113807,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000000,10000

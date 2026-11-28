@@ -1,0 +1,2 @@
+team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,comparisons,visits,allocations,moves,extra,build_flags,seed,subscriptions,events,pending_deliveries
+team,alerts,W2,stl_topic_avl,110000,replay,5,2.5388e+09,23080,197954,675892,4907,38448125,candidates=22194590;pops=456881;pushes=460733;returned=10139;rotations=3905,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000,0

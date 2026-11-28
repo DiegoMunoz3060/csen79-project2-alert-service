@@ -115,6 +115,14 @@ public:
     bool empty() const { return tree_.empty(); }
     std::size_t size() const { return tree_.size(); }
     std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t memory_bytes_estimate() const {
+        std::size_t bytes = sizeof(*this);
+        for (const auto& [key, subscribers] : tree_) {
+            (void)key;
+            bytes += node_bytes() + subscribers.capacity() * sizeof(Value);
+        }
+        return bytes;
+    }
 
     bool check_invariants() const {
         std::size_t counted = 0;

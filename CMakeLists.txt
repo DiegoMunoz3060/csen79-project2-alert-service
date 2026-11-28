@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
-set(CMAKE_CXX_FLAGS_RELEASE "-O2")
+set(CMAKE_CXX_FLAGS_RELEASE "-O2 -Wall -Wextra")
 
 add_compile_options(-Wall -Wextra)
 
@@ -47,6 +47,8 @@ add_executable(tests ${TEST_SOURCES})
 # Workload generators.
 add_executable(gen_orderbook tools/gen_orderbook.cpp)
 add_executable(gen_alerts tools/gen_alerts.cpp)
+add_executable(benchmark_harness benchmarks/harness.cpp)
+add_executable(benchmark_generator benchmarks/generator.cpp)
 
 # Generate alert workload files on demand. The sizes and seeds match
 # benchmarks/seeds.txt; no workload data is generated during a normal build.
@@ -69,12 +71,21 @@ function(add_alert_workload_target target_name workload subs events seed filenam
   add_custom_target(${target_name} DEPENDS "${output}")
 endfunction()
 
-add_alert_workload_target(workload_w1_1k W1 1000 10000 42 w1_1k.txt)
-add_alert_workload_target(workload_w1_10k W1 10000 10000 42 w1_10k.txt)
-add_alert_workload_target(workload_w1_100k W1 100000 10000 42 w1_100k.txt)
-add_alert_workload_target(workload_w1_1m W1 1000000 10000 42 w1_1m.txt)
-add_alert_workload_target(workload_w2_100k W2 100000 10000 42 w2_100k.txt)
-add_alert_workload_target(workload_w3_100k W3 100000 10000 42 w3_100k.txt)
+add_alert_workload_target(workload_w1_1k W1 1000 1000 42 m2_fixed_w1_1k.txt)
+add_alert_workload_target(workload_w1_10k W1 10000 1000 42 m2_fixed_w1_10k.txt)
+add_alert_workload_target(workload_w1_100k W1 100000 1000 42 m2_fixed_w1_100k.txt)
+add_alert_workload_target(workload_w1_1m W1 1000000 1000 42 m2_fixed_w1_1m.txt)
+add_alert_workload_target(workload_w2_1k W2 1000 1000 42 m2_fixed_w2_1k.txt)
+add_alert_workload_target(workload_w2_10k W2 10000 1000 42 m2_fixed_w2_10k.txt)
+add_alert_workload_target(workload_w2_100k W2 100000 1000 42 m2_fixed_w2_100k.txt)
+add_alert_workload_target(workload_w2_1m W2 1000000 1000 42 m2_fixed_w2_1m.txt)
+add_alert_workload_target(workload_w3_1k W3 1000 1000 42 m2_fixed_w3_1k.txt)
+add_alert_workload_target(workload_w3_10k W3 10000 1000 42 m2_fixed_w3_10k.txt)
+add_alert_workload_target(workload_w3_100k W3 100000 1000 42 m2_fixed_w3_100k.txt)
+add_alert_workload_target(workload_w3_1m W3 1000000 1000 42 m2_fixed_w3_1m.txt)
+add_alert_workload_target(workload_m3_w1_100k W1 100000 10000 42 m3_w1_100k.txt)
+add_alert_workload_target(workload_m3_w2_100k W2 100000 10000 42 m3_w2_100k.txt)
+add_alert_workload_target(workload_m3_w3_100k W3 100000 10000 42 m3_w3_100k.txt)
 
 add_custom_target(generate_workloads)
 add_dependencies(generate_workloads
@@ -82,8 +93,32 @@ add_dependencies(generate_workloads
   workload_w1_10k
   workload_w1_100k
   workload_w1_1m
+  workload_w2_1k
+  workload_w2_10k
   workload_w2_100k
+  workload_w2_1m
+  workload_w3_1k
+  workload_w3_10k
   workload_w3_100k
+  workload_w3_1m
+)
+
+add_custom_target(workload_m4_100k
+  COMMAND $<TARGET_FILE:benchmark_generator>
+          --workload M4 --subs 100000 --events 10000 --seed 42
+          --output "${ALERT_WORKLOAD_DIR}/m4_100k.txt"
+  DEPENDS benchmark_generator
+  COMMENT "Generating M4 worst-case workload"
+  VERBATIM
+)
+
+add_custom_target(workload_pending_100k
+  COMMAND $<TARGET_FILE:benchmark_generator>
+          --workload PENDING --subs 100000 --events 2 --seed 42
+          --output "${ALERT_WORKLOAD_DIR}/pending_100k.txt"
+  DEPENDS benchmark_generator
+  COMMENT "Generating 100k pending-delivery workload"
+  VERBATIM
 )
 
 enable_testing()

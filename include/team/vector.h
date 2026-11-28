@@ -22,6 +22,7 @@ template <typename T>
             void pop_back();
             void clear();
             size_t size() const;
+            size_t capacity() const;
             bool empty() const;
 
             T& operator[](size_t index);

@@ -1,0 +1,1100 @@
+SUB u171 items/phones/item3 below 796.18
+SUB u148 news/world/s0
+SUB u192 news/world/s1
+SUB u131 news/world/s6
+SUB u100 news/culture/s24
+SUB u132 news/world/s10
+SUB u5 items/phones/item28 below 350.93
+SUB u149 news/sports/s19
+SUB u81 news/world/s4
+SUB u164 news/business
+SUB u46 news/world/s40
+SUB u76 news/world/s31
+SUB u94 news/world/s1
+SUB u166 items/phones/item0 below 350.88
+SUB u127 news/world/s14
+SUB u175 news/politics/s23
+SUB u175 news/sports/s46
+SUB u72 news/world/s3
+SUB u124 news/world/s5
+SUB u188 news/world/s29
+SUB u96 news/world/s8 every 3
+SUB u170 news/world/s9
+SUB u93 news/world/s9
+SUB u19 items/phones/item2 below 319.17
+SUB u194 items/cameras/item38 below 1243.66
+SUB u141 news/tech/s14
+SUB u173 news/world/s2
+SUB u147 news/business/s13
+SUB u39 news/sports/s6
+SUB u95 news/world/s12
+SUB u71 news/politics/s18
+SUB u108 news/world/s2
+SUB u63 items/phones/item0 below 389.87
+SUB u76 news/business/s26
+SUB u192 news/world/s3
+SUB u52 news/world/s23
+SUB u70 news/business/s32
+SUB u57 news/business/s2
+SUB u161 news/business/s31
+SUB u108 news/tech/s24
+SUB u33 news/culture/s10
+SUB u54 news/world/s25
+SUB u99 news/world/s0
+SUB u34 news/sports/s5
+SUB u81 news/world/s17
+SUB u140 news/world/s3
+SUB u100 news/world/s0
+SUB u146 news/world/s24
+SUB u138 news/tech/s43
+SUB u55 news/world/s3
+SUB u145 items/phones/item4 below 566.10
+SUB u117 news/world/s0
+SUB u59 news/world/s19
+SUB u103 news/tech/s22
+SUB u108 news/culture/s37
+SUB u123 items/phones/item4 below 481.95
+SUB u180 news/world/s3
+SUB u65 news/science/s25 every 11
+SUB u91 news/sports/s42
+SUB u180 news/world/s1
+SUB u48 news/tech/s42
+SUB u177 news/world/s0 every 12
+SUB u95 news/world/s3
+SUB u157 news/world/s0 every 1
+SUB u34 news/world/s2
+SUB u139 news/world/s6
+SUB u123 items/phones/item12 below 230.22
+SUB u93 news/world/s10
+SUB u105 news/world/s0
+SUB u101 news/world/s4
+SUB u86 news/world/s0
+SUB u143 news/politics/s46
+SUB u168 news/world/s37
+SUB u32 items/phones/item16 below 327.39
+SUB u20 news/sports/s21
+SUB u193 news/world/s25
+SUB u142 news/world/s0 every 2
+SUB u43 news/politics/s20
+SUB u30 news/world/s44
+SUB u31 news/health
+SUB u1 items/phones/item0 below 404.49
+SUB u36 news/sports/s23
+SUB u114 news/world/s49 every 2
+SUB u89 news/politics/s35 every 2
+SUB u0 news/health/s29
+SUB u90 news/world/s1
+SUB u86 news/world
+SUB u80 news/world/s3
+SUB u28 news/world/s15
+SUB u169 news/world/s24 every 4
+SUB u108 items/tvs/item11 below 313.63
+SUB u161 items/phones/item11 below 1235.37
+SUB u161 items/headphones/item2 below 754.74
+SUB u193 items/phones/item32 below 1169.87
+SUB u100 items/phones/item1 below 644.60
+SUB u81 items/tvs/item16 below 680.51
+SUB u184 news/business/s14
+SUB u172 news/world/s0
+SUB u71 items/phones/item9 below 408.92
+SUB u110 news/world/s0
+SUB u52 news/world/s0
+SUB u21 items/phones/item2 below 215.44
+SUB u85 items/phones/item27 below 237.62
+SUB u171 news/science/s41
+SUB u99 news/world/s6
+SUB u188 items/phones/item1 below 934.67
+SUB u141 news/world/s1
+SUB u187 news/tech/s22
+SUB u193 news/world/s0
+SUB u85 news/world/s33
+SUB u42 news/world/s10
+SUB u48 news/tech/s28
+SUB u182 news/world/s11
+SUB u156 news/culture/s40
+SUB u29 items/laptops/item0 below 269.75
+SUB u119 news/world/s4
+SUB u157 news/world/s29
+SUB u54 news/world/s15
+SUB u186 news/world/s0
+SUB u88 news/local/s10
+SUB u41 news/world/s0
+SUB u161 news/world/s0
+SUB u123 news/world/s24
+SUB u189 news/world/s2
+SUB u33 items/phones/item11 below 898.45
+SUB u42 news/world/s4
+SUB u160 news/world/s4
+SUB u158 news/sports/s36
+SUB u13 news/health/s13
+SUB u91 news/world/s4
+SUB u180 news/sports/s1
+SUB u196 news/world/s0
+SUB u69 news/world/s5
+SUB u157 items/phones/item2 below 339.12
+SUB u45 news/business/s12
+SUB u182 news/business/s6
+SUB u97 items/laptops/item0 below 383.88
+SUB u61 news/science/s26
+SUB u79 news/world/s3
+SUB u72 news/world/s10
+SUB u60 news/world/s2
+SUB u4 news/world/s1
+SUB u47 news/travel/s33
+SUB u129 news/business/s16
+SUB u165 news/world/s37
+SUB u102 news/world/s49
+SUB u92 items/laptops/item35 below 985.25
+SUB u140 items/phones/item4 below 382.50
+SUB u146 news/world/s2
+SUB u41 news/world/s31
+SUB u195 news/business/s32
+SUB u110 items/phones/item31 below 480.42
+SUB u161 items/phones/item1 below 945.41
+SUB u48 news/science/s29
+SUB u68 news/world/s12
+SUB u100 news/world/s3
+SUB u63 news/tech/s27
+SUB u55 news/sports/s11
+SUB u167 items/phones/item28 below 342.16
+SUB u47 news/sports/s0
+SUB u95 news/world/s18
+SUB u51 news/tech/s22
+SUB u191 news/world/s0
+SUB u11 items/phones/item1 below 977.64
+SUB u28 news/sports/s10
+SUB u48 news/world/s12
+SUB u78 news
+SUB u168 news/tech/s18
+SUB u165 news/sports/s35
+SUB u67 items/laptops/item28 below 569.03
+SUB u182 items/phones/item15 below 753.72
+SUB u113 news/world/s0
+SUB u87 news/world/s17
+SUB u101 news/world/s0
+SUB u22 news/health/s9
+SUB u136 news/world/s2
+SUB u89 news/world/s0
+SUB u148 news/world/s14
+SUB u49 news/world/s1
+SUB u3 news/world/s3
+SUB u7 news/world/s8
+SUB u164 items/phones/item0 below 292.40
+SUB u21 items/phones/item31 below 468.10
+SUB u61 items/phones/item2 below 215.44
+SUB u85 news/world/s0
+SUB u116 items/phones/item0 below 336.26
+SUB u23 news/local/s16
+SUB u38 news/world/s2
+SUB u18 news/sports/s16
+SUB u121 news/world/s5
+SUB u197 items/phones/item5 below 376.28
+SUB u98 news/world/s37
+SUB u190 news/world/s8
+SUB u193 news/world/s10
+SUB u191 news/politics/s30
+SUB u149 news/world/s6 every 7
+SUB u91 news/sports/s17
+SUB u127 news/tech/s10
+SUB u63 news/sports/s5
+SUB u12 news/world/s2 every 10
+SUB u57 news/world/s1
+SUB u112 news/science/s13
+SUB u182 news/politics/s35
+SUB u18 items/phones/item4 below 550.80
+SUB u133 news/business/s20
+SUB u184 news/world/s0
+SUB u41 news/world/s27
+SUB u25 news/world/s13
+SUB u166 news/world/s22
+SUB u1 news/world/s28
+SUB u104 items/phones/item4 below 527.85
+SUB u32 news/sports/s12
+SUB u39 news/business/s8
+SUB u77 items/phones/item11 below 1137.10
+SUB u103 news/world/s1
+SUB u34 news/world/s8
+SUB u147 items/phones/item0 below 355.75
+SUB u109 news/world/s14
+SUB u147 news/world/s32
+SUB u101 news/sports/s16
+SUB u189 news/health/s47
+SUB u20 items/phones/item2 below 315.18
+SUB u100 news/world/s21
+SUB u118 news/world/s2
+SUB u98 news/world/s9
+SUB u197 items/phones/item0 below 414.23
+SUB u147 items/headphones/item12 below 951.56
+SUB u120 news/sports/s39
+SUB u11 items/phones/item35 below 703.83
+SUB u158 news/travel/s16
+SUB u96 items/phones/item3 below 594.48
+SUB u142 items/tvs/item11 below 235.22
+SUB u169 news/sports/s24
+SUB u12 news/local/s43
+SUB u172 news/world/s2
+SUB u55 news/world/s1 every 7
+SUB u98 news/world/s24
+SUB u181 news/world/s0
+SUB u98 news/health/s25
+SUB u94 news/sports
+SUB u173 news/world/s5 every 9
+SUB u80 news/world/s10
+SUB u69 news/tech/s2
+SUB u178 news/world/s1
+SUB u50 news/world/s3
+SUB u115 news/business/s25
+SUB u98 news/travel
+SUB u141 news/world/s4
+SUB u117 news/world/s27
+SUB u167 news/world/s15
+SUB u196 news/business/s0
+SUB u109 news/world/s0
+SUB u147 news/world/s0
+SUB u179 news/world/s10
+SUB u37 news/world/s1
+SUB u179 items/laptops/item21 below 354.04
+SUB u155 news/world/s4
+SUB u124 news/world/s6
+SUB u90 news/world/s4
+SUB u83 news/tech/s1
+SUB u159 news/world/s5
+SUB u168 news/world/s3
+SUB u195 news/culture/s39
+SUB u124 news/world/s0
+SUB u63 news/culture/s24
+SUB u15 news/world/s4
+SUB u71 news/world/s3
+SUB u27 items/tvs/item40 below 1134.21
+SUB u98 news/sports/s39
+SUB u21 news/tech/s25
+SUB u122 news/world/s0
+SUB u58 news/culture/s19
+SUB u108 news/world/s19
+SUB u17 news/politics/s15
+SUB u28 news/sports/s4
+SUB u166 news/business/s26
+SUB u47 news/world/s0
+SUB u97 items/laptops/item2 below 457.27
+SUB u97 news/world/s3
+SUB u66 news/sports/s47
+SUB u84 news/world/s1
+SUB u187 news/world/s2
+SUB u16 news/world/s0
+SUB u98 news/sports/s46
+SUB u180 items/phones/item0 below 404.49
+SUB u24 news/business
+SUB u17 news/science/s46
+SUB u118 news/business/s19
+SUB u91 news/world/s11
+SUB u69 news/world/s17
+SUB u127 items/phones/item17 below 1060.18
+SUB u43 news/sports/s18
+SUB u45 news/sports/s40
+SUB u52 news/sports/s0
+SUB u172 news/world/s16
+SUB u166 news/world/s1
+SUB u106 news/sports/s11
+SUB u91 news/science/s49
+SUB u144 news/world/s1
+SUB u34 news/health/s26
+SUB u190 news/sports/s24
+SUB u62 news/travel/s24
+SUB u30 news/world/s0
+SUB u6 news/world/s20
+SUB u102 news/world/s5
+SUB u7 news/world/s0
+SUB u170 news/sports/s6
+SUB u67 news/world/s1
+SUB u52 news/sports
+SUB u3 news/world/s4
+SUB u64 news/world/s40
+SUB u113 news/world/s2
+SUB u23 items/phones/item1 below 880.95
+SUB u27 news/world/s4
+SUB u31 news/tech/s23
+SUB u109 news/world/s18
+SUB u189 news/world/s46 every 8
+SUB u6 news/world/s1
+SUB u58 items/laptops/item47 below 138.89
+SUB u153 news/politics/s37
+SUB u126 items/phones/item29 below 715.03
+SUB u149 news/business/s39
+SUB u47 news/world/s18
+SUB u84 news/world/s29
+SUB u98 news/science/s18
+SUB u115 news/world/s1
+SUB u175 news/world/s46
+SUB u153 items/cameras/item15 below 821.53
+SUB u184 news/sports/s17
+SUB u65 news/health/s8
+SUB u155 news/world/s3
+SUB u9 news/world/s16
+SUB u164 news/world/s1
+SUB u57 news/world/s11
+SUB u121 news/world/s4
+SUB u162 items/phones/item0 below 263.16
+SUB u32 news/world/s0
+SUB u28 news/world/s23
+SUB u96 items/laptops/item24 below 299.33
+SUB u44 news/culture/s45
+SUB u107 items/laptops/item21 below 536.97
+SUB u119 news/world/s41
+SUB u58 items/phones/item11 below 1109.02
+SUB u53 items/phones/item0 below 375.25
+SUB u190 news/world/s5
+SUB u52 news/sports/s1
+SUB u118 news/science/s42
+SUB u173 news/business/s17
+SUB u36 news/world/s0
+SUB u8 news/world/s29
+SUB u194 news/world/s2
+SUB u89 news/world/s4
+SUB u172 news/world/s24
+SUB u163 news/world/s1
+SUB u26 news/world/s0
+SUB u129 news/culture/s3
+SUB u0 news/world/s1
+SUB u194 news/world/s0
+SUB u161 news/world/s2
+SUB u196 items/phones/item3 below 647.56
+SUB u105 news/world/s19
+SUB u23 items/laptops/item24 below 172.44
+SUB u72 news/sports/s46
+SUB u115 news/world/s23
+SUB u135 items/phones/item11 below 828.25
+SUB u59 news/world/s15
+SUB u83 news/world/s0
+SUB u120 news/health/s24
+SUB u198 news/world/s17
+SUB u126 news/sports/s1
+SUB u56 news/tech/s8
+SUB u162 news/local/s10
+SUB u79 news/sports/s7
+SUB u134 news/world/s0
+SUB u18 items/phones/item28 below 394.80
+SUB u5 items/phones/item7 below 822.49
+SUB u0 news/world/s12
+SUB u74 news/world/s28
+SUB u46 items/phones/item1 below 655.34
+SUB u5 news/health/s2
+SUB u80 news/world/s12
+SUB u60 news/world/s11
+SUB u95 news/world/s41
+SUB u141 news/world/s2
+SUB u174 news/world/s36
+SUB u173 news/world/s12
+SUB u25 news/world/s18
+SUB u113 news/world/s7
+SUB u109 news/world/s20
+SUB u151 news/world/s14
+SUB u114 news/world/s44
+SUB u24 news/world/s0
+SUB u79 news/world/s13
+SUB u136 horoscope/pisces
+SUB u173 news/politics/s22
+SUB u13 items/phones/item5 below 416.41
+SUB u185 news/world/s15
+SUB u1 news/sports/s29
+SUB u152 items/phones/item0 below 428.85
+SUB u94 news/world/s10
+SUB u141 news/world/s0
+SUB u1 news/world/s1
+SUB u146 news/world/s1
+SUB u126 news/business/s11
+SUB u43 news/world/s4
+SUB u73 news/world/s20
+SUB u117 news/tech/s1
+SUB u118 news/world/s0
+SUB u61 news/world/s9
+SUB u188 news/sports/s1
+SUB u162 news/world/s22
+SUB u13 news/sports/s32
+SUB u106 news/world/s27 every 2
+SUB u153 news/local/s44
+SUB u3 items/phones/item11 below 1080.94
+SUB u82 items/phones/item3 below 859.87
+SUB u183 news/culture/s7
+SUB u155 news/world/s13
+SUB u62 news/world/s25
+SUB u44 news/world/s36
+SUB u30 news/politics/s20
+SUB u2 news/world/s49
+SUB u194 news/world/s7
+SUB u36 items/phones/item1 below 923.93
+SUB u65 news/world/s17
+SUB u144 news/science/s24
+SUB u157 news/world/s1
+SUB u6 items/phones/item16 below 294.65
+SUB u140 news/world/s7
+SUB u112 news/world/s27
+SUB u106 news/science/s27
+SUB u150 news/culture/s18
+SUB u6 items/phones/item48 below 745.50
+SUB u93 news/world/s3
+SUB u31 news/sports/s31
+SUB u134 news/world/s16
+SUB u29 news/business/s7
+SUB u195 news/business/s9
+SUB u78 news/world/s5
+SUB u174 news/world/s9
+SUB u42 news/tech/s9
+SUB u80 news/politics/s29
+SUB u59 news/politics/s43
+SUB u65 news/world/s9
+SUB u55 news/world/s24
+SUB u46 news/sports/s15
+SUB u121 items/phones/item13 below 566.77
+SUB u5 items/phones/item32 below 1334.85
+SUB u173 news/world/s36
+SUB u7 items/phones/item38 below 674.51
+SUB u184 news/world/s10
+SUB u144 news/world/s40 every 9
+SUB u29 news/world/s2
+SUB u180 news/world/s27 every 3
+SUB u13 news/world/s3
+SUB u180 news/sports/s7
+SUB u60 news/world/s0
+SUB u98 news/world/s2
+SUB u62 news/world/s16
+SUB u60 news/world/s45
+SUB u74 items/tvs/item5 below 1070.94
+SUB u63 news/world/s2
+SUB u161 news/tech/s16
+SUB u107 news/travel/s8
+SUB u16 news/sports/s31
+SUB u74 news/sports/s19
+SUB u127 news/world/s40
+SUB u166 items/phones/item23 below 1049.04
+SUB u166 news/world/s39
+SUB u6 news/world/s26
+SUB u130 items/phones/item0 below 321.64
+SUB u187 news/world/s4
+SUB u117 news/sports/s43
+SUB u17 news/sports/s4
+SUB u42 news/politics
+SUB u111 news/sports/s32
+SUB u14 news/world/s0
+SUB u140 news/world/s12
+SUB u130 items/phones/item2 below 371.04
+SUB u137 items/phones/item1 below 1009.87
+SUB u15 items/phones/item1 below 848.72
+SUB u10 items/phones/item4 below 612.00
+SUB u72 news/world/s0
+SUB u174 news/world/s0
+SUB u189 items/laptops/item5 below 387.82
+SUB u133 news/tech/s12
+SUB u24 news/world/s1
+SUB u148 news/world/s44
+SUB u92 news/health/s21
+SUB u153 news/world/s0
+SUB u56 news/world/s9
+SUB u185 news/sports/s24 every 7
+SUB u181 news/world/s26
+SUB u56 news/world/s3
+SUB u155 news/world/s11
+SUB u85 news/politics/s23
+SUB u126 news/travel/s13
+SUB u90 news/tech/s36 every 3
+SUB u97 items/phones/item22 below 498.55
+SUB u185 news/world/s35
+SUB u40 news/world/s2
+SUB u20 items/laptops/item24 below 182.20
+SUB u45 news/world/s1
+SUB u130 news/world/s2
+SUB u3 news/world/s0
+SUB u10 news/world/s13
+SUB u151 news/world/s28
+SUB u17 news/sports
+SUB u46 news/culture/s19
+SUB u103 news/sports/s7
+SUB u46 news/world/s8
+SUB u171 news/world/s4
+SUB u133 items/phones/item2 below 363.06
+SUB u180 news/local/s23
+SUB u60 items/phones/item4 below 612.00
+SUB u109 news/world/s1
+SUB u140 news/world/s0
+SUB u33 news/world/s0
+SUB u32 news/world/s38
+SUB u47 news/tech/s6
+SUB u11 news/world/s0
+SUB u29 news/world/s3
+SUB u19 news/world/s2
+SUB u176 news/world/s41
+SUB u152 news/travel/s39
+SUB u118 news/world/s14
+SUB u114 news/world/s25
+SUB u103 news/world/s0
+SUB u13 news/politics/s40
+SUB u131 news/world/s29
+SUB u167 news/tech/s7
+SUB u75 news/business/s46
+SUB u4 news/world/s0
+SUB u23 news/world/s3
+SUB u117 news/world/s12
+SUB u199 news/sports/s2
+SUB u45 news/local/s16
+SUB u198 news/politics/s29
+SUB u141 items/phones/item0 below 458.09
+SUB u86 news/culture
+SUB u57 news/politics/s29
+SUB u65 news/sports/s13
+SUB u97 news/world/s1
+SUB u189 news/sports/s36
+SUB u197 news/world/s46
+SUB u103 news/world/s26
+SUB u1 news/world/s2
+SUB u79 news/tech/s30 every 5
+SUB u10 news/world/s35
+SUB u16 news/sports/s12
+SUB u95 news/travel/s14
+SUB u171 news/world/s0
+SUB u185 news/sports/s14
+SUB u127 news/world/s5
+SUB u164 news/world/s0
+SUB u197 news/sports/s38 every 12
+SUB u165 news/tech/s24
+SUB u135 news/business/s16
+SUB u157 news/sports/s36
+SUB u87 news/tech/s26
+SUB u53 news/world/s4
+SUB u98 news/world/s0
+SUB u120 news
+SUB u32 news/world/s10
+SUB u54 news/sports/s33
+SUB u183 news/world/s0
+SUB u87 news/tech
+SUB u4 news/tech/s37
+SUB u104 news/world/s6
+SUB u28 items/phones/item28 below 412.34
+SUB u131 news/world/s0
+SUB u38 news/business/s21
+SUB u71 news/business/s37
+SUB u199 items/phones/item2 below 283.26
+SUB u70 news/world/s16 every 3
+SUB u121 news/politics/s34
+SUB u35 news/world/s12
+SUB u96 news/world/s1
+SUB u43 news/world/s0
+SUB u106 news/world/s1
+SUB u185 news/sports/s46
+SUB u71 news/world/s0 every 7
+SUB u25 items/phones/item10 below 274.90
+SUB u147 news/politics/s0
+SUB u169 news/world/s2
+SUB u47 news/world/s8
+SUB u165 news/sports/s46
+SUB u78 news/sports/s20
+SUB u189 items/tvs/item10 below 166.79
+SUB u160 items/phones/item7 below 1277.80
+SUB u117 news/world/s14
+SUB u199 items/phones/item1 below 633.86
+SUB u12 items/phones/item2 below 347.10
+SUB u51 items/phones/item4 below 497.25
+SUB u101 items/headphones/item24 below 278.94
+SUB u116 items/phones/item5 below 371.26
+SUB u78 news/world/s8
+SUB u162 items/phones/item4 below 634.95
+SUB u74 news/world/s1
+SUB u181 news/business/s37
+SUB u51 news/world/s8
+SUB u192 news/world/s0
+SUB u30 news/sports/s33
+SUB u165 news/travel/s45
+SUB u90 news/business/s3
+SUB u172 items/tvs/item42 below 1070.50
+SUB u115 news/science/s49
+SUB u145 news/world/s0
+SUB u188 news/health/s24
+SUB u156 news/world/s2 every 5
+SUB u50 news/world/s5
+SUB u104 news/world/s3
+SUB u184 news/world/s2
+SUB u56 news/world/s34
+SUB u101 news/science/s49
+SUB u178 news/world/s17
+SUB u146 news/politics/s7
+SUB u158 news/sports/s22
+SUB u180 news/world/s2
+SUB u191 news/local/s21
+SUB u136 news/world/s4
+SUB u95 items/phones/item30 below 219.81
+SUB u170 news/world/s10
+SUB u17 news/world/s48
+SUB u125 items/headphones/item8 below 406.50
+SUB u136 news/world/s11
+SUB u199 news/world/s1
+SUB u175 items/laptops/item4 below 734.55
+SUB u16 news/business/s46
+SUB u85 news/travel/s48
+SUB u153 news/business/s32
+SUB u27 items/phones/item2 below 271.29
+SUB u175 news/world/s15
+SUB u186 news/sports/s13
+SUB u60 news/world/s6
+SUB u131 news/world/s1
+SUB u126 news/world/s47 every 3
+SUB u177 items/cameras/item49 below 568.65
+SUB u43 items/phones/item0 below 370.37
+SUB u67 news/world/s12
+SUB u104 news/world/s1
+SUB u154 news/business/s21
+SUB u160 news/world/s8
+SUB u76 items/laptops/item14 below 898.32
+SUB u87 news/sports/s12
+SUB u15 news/world/s0
+SUB u142 news/tech/s3
+SUB u73 items/laptops/item37 below 723.69
+SUB u53 news/world/s13
+SUB u191 news/world/s38
+SUB u35 news/business/s40
+SUB u190 news/world/s2
+SUB u37 news/world/s0
+SUB u163 news/world/s2
+SUB u3 news/local/s16
+SUB u159 news/tech/s19
+SUB u19 news/travel/s49
+SUB u1 news/travel
+SUB u134 news/tech/s28
+SUB u167 news/world/s7
+SUB u84 items/phones/item0 below 287.53
+SUB u72 news/world/s17
+SUB u36 news/world/s3
+SUB u100 items/phones/item0 below 243.67
+SUB u86 news/tech/s4
+SUB u90 news/tech/s3
+SUB u9 news/world/s2
+SUB u6 news/local
+SUB u14 news/world/s1
+SUB u141 news/world/s10
+SUB u18 news/world/s39
+SUB u167 news/world/s0
+SUB u47 news/world/s5
+SUB u165 news/world/s30
+SUB u121 items/headphones/item35 below 1007.73
+SUB u165 news/world/s13
+SUB u142 news/world/s46
+SUB u169 news/health/s36
+SUB u1 news/sports/s14
+SUB u30 news/tech/s46
+SUB u154 news/world/s1
+SUB u155 news/business/s0
+SUB u13 items/phones/item33 below 438.57
+SUB u142 news/world/s31
+SUB u42 news/health/s5
+SUB u94 news/world/s29
+SUB u188 news/world/s12
+SUB u111 news/world/s1
+SUB u101 news/world/s5
+SUB u191 news/health/s17
+SUB u57 news/local/s36
+SUB u161 items/phones/item0 below 268.03
+SUB u187 news/world/s0
+SUB u154 news/world/s10
+SUB u192 news/sports/s21
+SUB u169 news/local
+SUB u41 news/tech/s10
+SUB u130 news/business/s7
+SUB u180 news/world/s0
+SUB u189 news/world/s0
+SUB u155 news/world/s0
+SUB u167 news/science/s29
+SUB u169 news/world/s5
+SUB u1 news/science/s12
+SUB u158 news/world/s1
+SUB u41 news/sports/s48
+SUB u179 news/sports/s16
+SUB u13 news/world/s19
+SUB u15 news/business/s35
+SUB u29 items/headphones/item2 below 792.02
+SUB u61 horoscope/pisces at 08:00
+SUB u34 news/world/s12
+SUB u16 news/world/s24 every 3
+SUB u129 news/tech/s9
+SUB u127 news/world/s6
+SUB u6 news/world/s5
+SUB u155 news/science/s18
+SUB u118 news/culture/s8 every 11
+SUB u102 news/world/s11
+SUB u180 items/laptops/item35 below 1294.90
+SUB u22 news/health/s7
+SUB u163 news/health/s37
+SUB u188 news/health/s22
+SUB u130 items/phones/item12 below 230.22
+SUB u19 news/culture/s11 every 12
+SUB u184 news/world/s34 every 10
+SUB u157 news/world/s41
+SUB u148 news/world/s30
+SUB u49 news/sports/s32
+SUB u150 news/world/s1
+SUB u66 news/world/s3
+SUB u96 news/sports/s45
+SUB u79 news/world/s0
+SUB u19 news/world/s0
+SUB u83 news/world/s4
+SUB u108 news/world/s9
+SUB u46 news/world/s29
+SUB u33 news/world/s17
+SUB u96 news/world/s23
+SUB u184 news/tech/s24
+SUB u23 news/world/s0
+SUB u172 news/world/s36
+SUB u51 news/world/s2
+SUB u166 news/world/s0 every 9
+SUB u162 news/world/s0
+SUB u0 news/health/s15
+SUB u146 news/politics/s11
+SUB u185 news/world/s12
+SUB u83 news/sports/s29
+SUB u15 news/world/s9
+SUB u81 items/phones/item0 below 404.49
+SUB u12 news/tech/s1
+SUB u33 news/world/s12
+SUB u160 items/phones/item38 below 923.02
+SUB u9 news/world/s29
+SUB u149 news/world/s4
+SUB u59 news/sports/s13
+SUB u110 news/politics/s46
+SUB u185 news/world/s4
+SUB u98 news/business/s36
+SUB u116 items/phones/item1 below 709.06
+SUB u58 news/world/s4
+SUB u114 news/local/s6
+SUB u90 news/travel/s34
+SUB u66 news/world/s6
+SUB u72 news/business
+SUB u59 news/world/s0
+SUB u54 items/tvs/item7 below 1054.71
+SUB u63 news/world/s44 every 6
+SUB u86 news/politics/s8
+SUB u40 items/laptops/item39 below 279.97
+SUB u97 news/world/s0
+SUB u144 news/sports/s8
+SUB u153 news/business/s31
+SUB u56 news/world/s12
+SUB u57 news/politics/s23
+SUB u97 news/world/s41
+SUB u81 news/world/s0
+SUB u50 items/phones/item2 below 271.29
+SUB u173 news/world/s0
+SUB u122 news/world/s3
+SUB u45 items/laptops/item28 below 648.07
+SUB u168 news/world/s0
+SUB u123 news/world/s44
+SUB u148 items/phones/item6 below 593.47
+SUB u102 news/world/s0
+SUB u76 news/world/s1
+SUB u193 items/tvs/item2 below 457.56
+SUB u46 items/phones/item22 below 474.23
+SUB u119 news/world/s2
+SUB u152 news/business/s34
+SUB u68 news/science/s33
+SUB u72 news/world/s6
+SUB u33 news
+SUB u172 news/world/s4
+SUB u152 news/sports/s46
+SUB u131 news/local/s21
+SUB u161 news/world/s16
+SUB u59 news/travel/s35
+SUB u166 news/sports/s20
+SUB u160 news/world/s11
+SUB u92 news/world/s2
+SUB u102 news/world/s1
+SUB u124 news/sports/s21
+SUB u19 news/world/s1
+SUB u189 items/phones/item2 below 331.14
+SUB u10 news/sports/s19
+SUB u176 news/tech/s25
+SUB u97 news/world/s17
+SUB u102 news/world/s7
+SUB u68 news/world/s25
+SUB u179 news/travel/s14
+SUB u134 news/world/s17
+SUB u152 items/phones/item3 below 1008.50
+SUB u59 news/world/s1
+SUB u96 news/world/s0
+SUB u133 news/world/s2
+SUB u131 news/world/s2
+SUB u134 items/phones/item0 below 370.37
+SUB u37 news/world/s17
+SUB u116 news/world/s0
+SUB u67 news/health/s24
+SUB u101 items/phones/item0 below 389.87
+SUB u143 news/science/s46
+SUB u75 news/tech/s47
+SUB u163 news/world/s0
+SUB u169 news
+SUB u46 items/phones/item0 below 462.97
+SUB u119 news/sports/s35
+SUB u130 news/world/s1
+SUB u146 news/world/s30
+SUB u117 news/world/s7
+SUB u17 news/tech/s28
+SUB u193 news/sports/s47
+SUB u157 news/world/s13
+SUB u76 items/phones/item44 below 526.25
+SUB u193 news/health/s44
+SUB u196 items/phones/item13 below 649.05
+SUB u91 news/world/s3
+SUB u184 news/world/s9 every 8
+SUB u158 news/tech/s47
+SUB u151 horoscope/cancer
+SUB u149 news/world/s21
+SUB u80 news/world/s6
+SUB u35 news/travel/s37
+SUB u197 news/world/s24
+SUB u107 news/world/s1
+SUB u62 news/world/s20
+SUB u159 news/health/s3
+SUB u137 news/world/s1
+SUB u108 news/world/s1
+SUB u18 items/phones/item23 below 916.06
+SUB u154 news/world/s44 every 12
+SUB u33 news/health/s18
+SUB u88 items/cameras/item41 below 343.96
+SUB u114 news/world/s28
+SUB u41 items/phones/item5 below 250.85
+SUB u28 news/world/s17
+SUB u120 news/sports/s29
+SUB u165 news/world/s0
+SUB u72 items/headphones/item26 below 391.32
+SUB u94 news/world/s0
+SUB u167 news/world/s11
+SUB u195 news/world/s0 every 6
+SUB u147 news/sports/s7
+SUB u86 news/tech/s42
+SUB u70 news/world/s4
+SUB u53 news/world/s26
+SUB u166 news/world/s21
+SUB u0 news/health/s10
+SUB u171 news/world/s2
+SUB u148 news/science/s5
+SUB u31 news/tech
+SUB u161 news/world/s1
+SUB u151 news/sports/s16
+SUB u76 items/phones/item0 below 399.61
+SUB u148 news/world/s26
+SUB u77 news/world/s0
+SUB u87 news/world/s0
+SUB u138 news/world/s46
+SUB u137 news/sports/s23
+SUB u156 news/world/s23
+SUB u9 news/tech/s49
+SUB u196 news/world/s2
+SUB u166 news/world/s26 every 6
+SUB u130 news/health/s19
+SUB u115 news/world/s2
+SUB u71 news/world/s38
+SUB u54 news/world/s4
+SUB u119 news/world/s29
+SUB u122 news/world/s26
+SUB u107 items/laptops/item45 below 734.19
+SUB u182 items/phones/item1 below 752.03
+SUB u169 news/health/s6
+SUB u83 news/world/s33
+SUB u165 news/world/s2
+SUB u191 news/travel
+SUB u90 news/world/s11
+SUB u9 news/tech/s7
+SUB u197 news/culture/s10
+SUB u120 news/world/s11
+SUB u167 news/science/s46
+SUB u36 news/sports/s6
+SUB u74 items/phones/item35 below 812.11
+SUB u42 news/world/s3
+SUB u165 items/phones/item6 below 426.08
+SUB u7 news/world/s6
+SUB u159 items/laptops/item41 below 495.07
+SUB u52 news/business/s29
+SUB u65 news/world/s0
+SUB u80 news/travel/s21
+SUB u86 news/health/s13
+SUB u98 news/world/s36
+SUB u43 news/world/s17
+SUB u158 news/tech/s24
+SUB u105 news/world/s2
+SUB u108 news/business/s19
+SUB u16 news/world/s15
+SUB u132 items/phones/item12 below 233.13
+SUB u129 news/sports/s32
+SUB u42 news/world/s19
+SUB u51 news/world/s4
+SUB u170 news/health/s41
+SUB u115 news/business/s8
+SUB u74 news/sports/s9
+SUB u105 news/world/s5
+SUB u40 news/world/s1
+SUB u88 news/business/s41
+SUB u61 news/world/s0
+SUB u147 news/sports/s34
+SUB u119 news/business/s47
+SUB u112 news/sports/s15
+SUB u57 news/world/s0
+SUB u144 news/world/s44
+SUB u126 news/culture/s15
+SUB u142 news/world/s39
+SUB u63 news/world/s28 every 6
+SUB u152 news/world/s5
+SUB u23 items/phones/item0 below 287.53
+SUB u68 news/world/s10
+SUB u81 news/world/s10
+SUB u10 news/sports/s39
+SUB u144 items/phones/item26 below 467.61
+SUB u78 news/world/s2
+SUB u31 news/science/s1
+SUB u33 news/tech/s24
+SUB u47 items/phones/item32 below 1034.88
+SUB u102 news/culture/s23
+SUB u176 news/health
+SUB u176 news/world/s44
+SUB u26 items/phones/item20 below 1070.22
+SUB u178 news/world/s11
+SUB u182 news/world/s13
+SUB u121 news/science/s1
+SUB u60 news/local/s46
+SUB u185 news/world/s1
+SUB u155 news/culture/s8
+SUB u28 news/world/s48
+SUB u100 news/tech/s37
+SUB u94 news/world/s6
+SUB u182 news/world/s48
+SUB u168 news/world/s2
+SUB u29 news/world/s13
+SUB u195 items/phones/item11 below 926.52
+SUB u170 news/world/s1
+SUB u194 news/tech/s35
+SUB u11 news/world/s34
+SUB u101 news/sports/s27
+SUB u55 news/business/s45
+SUB u123 news/sports/s2
+SUB u133 news/health/s8
+SUB u74 news/world/s3 every 7
+SUB u12 news/politics/s37
+SUB u132 news/world/s3
+SUB u104 news/world/s0
+SUB u109 news/world/s8
+SUB u137 news/culture/s1
+SUB u162 news/local/s37
+SUB u12 news/world/s24
+SUB u15 items/phones/item3 below 774.95
+SUB u165 items/phones/item11 below 786.14
+SUB u0 news/world/s11
+SUB u142 items/phones/item1 below 709.06
+SUB u165 items/phones/item1 below 698.32
+SUB u61 news/science/s13
+SUB u143 news/world/s11
+SUB u59 news/science/s24
+SUB u182 news/world/s1
+SUB u156 news/sports/s5
+SUB u33 items/headphones/item44 below 695.23
+SUB u18 news/world/s36
+SUB u38 news/sports/s10
+SUB u123 news/tech/s11
+SUB u186 news/world/s6
+SUB u129 news/local/s44
+SUB u159 news/world/s0
+SUB u196 news/world/s11
+SUB u57 items/phones/item14 below 319.33
+SUB u73 news/world/s35
+SUB u152 news/tech
+PUB news/travel/s42 m0
+PUB news/science/s30 m1
+PUB news/health/s35 m2
+PUB news/tech/s6 m3
+PUB news/culture/s33 m4
+PUB news/sports/s25 m5
+PRICE items/phones/item6 707.60
+PUB news/local/s28 m7
+PUB news/sports/s0 m8
+PUB news/sports/s34 m9
+PUB news/culture/s4 m10
+PUB news/culture/s7 m11
+UNSUB u6 items/phones/item16
+PUB news/culture/s4 m13
+PUB news/health/s14 m14
+PRICE items/phones/item10 381.81
+PRICE items/phones/item2 375.03
+PUB news/politics/s39 m17
+PUB news/health/s32 m18
+PRICE items/phones/item3 1040.34
+PUB news/sports/s8 m20
+TICK 30
+PUB news/politics/s46 m22
+PUB news/politics/s11 m23
+PRICE items/laptops/item13 1076.27
+TICK 30
+PRICE items/cameras/item5 472.79
+PUB news/local/s8 m27
+PUB news/world/s21 m28
+PUB news/culture/s41 m29
+PUB news/business/s1 m30
+PUB news/local/s14 m31
+PUB news/world/s48 m32
+INBOX u28
+PUB news/local/s42 m34
+PUB news/health/s12 m35
+PUB news/science/s4 m36
+PUB news/politics/s48 m37
+PUB news/local/s25 m38
+PUB news/sports/s2 m39
+PUB news/culture/s9 m40
+PUB horoscope/leo m41
+PUB news/health/s21 m42
+PUB news/business/s12 m43
+PUB news/sports/s21 m44
+PUB news/culture/s44 m45
+PUB news/sports/s27 m46
+PUB news/tech/s42 m47
+PRICE items/laptops/item16 1025.47
+PUB news/business/s3 m49
+PUB news/tech/s30 m50
+PUB news/health/s14 m51
+PUB news/world/s46 m52
+PRICE items/phones/item27 406.12
+PUB news/culture/s26 m54
+TICK 30
+PUB news/science/s23 m56
+PUB news/local/s6 m57
+PUB news/travel/s0 m58
+UNSUB u33 items/phones/item11
+PRICE items/phones/item9 477.07
+PUB news/travel/s29 m61
+PUB news/local/s44 m62
+PUB news/culture/s3 m63
+UNSUB u63 news/culture/s24
+PUB news/politics/s32 m65
+PRICE items/laptops/item18 423.73
+TICK 30
+PUB news/politics/s29 m68
+PUB news/health/s13 m69
+PUB news/politics/s40 m70
+PRICE items/phones/item1 1117.31
+PUB news/business/s19 m72
+PUB news/business/s34 m73
+PUB news/tech/s34 m74
+PUB news/world/s48 m75
+TICK 30
+PUB news/science/s41 m77
+PUB news/politics/s0 m78
+PUB news/health/s15 m79
+PUB news/local/s2 m80
+PUB news/science/s35 m81
+PUB news/business/s25 m82
+PUB news/tech/s32 m83
+PUB news/local/s39 m84
+PUB news/travel/s45 m85
+PUB news/science/s7 m86
+PUB news/culture/s3 m87
+PRICE items/phones/item46 846.04
+PUB news/local/s35 m89
+PUB news/travel/s35 m90
+PUB news/travel/s49 m91
+PUB news/world/s16 m92
+PUB news/tech/s5 m93
+PUB news/politics/s14 m94
+PUB news/world/s25 m95
+TICK 30
+UNSUB u1 items/phones/item0
+PUB news/business/s3 m98
+PUB news/business/s21 m99

@@ -77,6 +77,21 @@ public:
     }
 
     std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t memory_bytes_estimate() const {
+        std::size_t bytes = sizeof(*this);
+        bytes += topics_.bucket_count() * sizeof(void*);
+        bytes += topics_.size() *
+                 (sizeof(std::pair<const std::string, std::vector<SubId>>) + 2 * sizeof(void*));
+        for (const auto& [topic, subscribers] : topics_) {
+            bytes += topic.capacity() + 1;
+            bytes += subscribers.capacity() * sizeof(SubId);
+        }
+        bytes += positions_.bucket_count() * sizeof(void*);
+        bytes += positions_.size() *
+                 (sizeof(std::pair<const SubId, std::size_t>) + 2 * sizeof(void*));
+        return bytes;
+    }
+
     const kit::Counters& stats() const { return stats_; }
     void reset_stats() { stats_.reset(); }
 

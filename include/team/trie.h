@@ -24,6 +24,8 @@ using std::size_t;
             bool removeSubscription(size_t node, const T& subscriber);
 
             void visitMatches(const char* path, vector<T*>& subscribers) const;
+            size_t nodeCount() const;
+            size_t memoryBytesEstimate() const;
 
         private:
             struct node {

@@ -22,6 +22,7 @@ using std::size_t;
             bool find(const char* key, size_t len, T& value) const;
             void insert(const char* key, size_t len, const T& value);
             size_t size() const;
+            size_t memory_bytes_estimate() const;
 
         private:
             struct entry { 

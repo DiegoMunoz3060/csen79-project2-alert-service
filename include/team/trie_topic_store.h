@@ -65,6 +65,15 @@ public:
     }
 
     std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t memory_bytes_estimate() const {
+        return sizeof(*this) +
+               handles_.size() * sizeof(SubHandle) +
+               by_sub_id_.bucket_count() * sizeof(void*) +
+               by_sub_id_.size() * (sizeof(std::pair<const SubId, SubHandle*>) + 2 * sizeof(void*)) +
+               trie_.memoryBytesEstimate() +
+               match_buf_.capacity() * sizeof(SubHandle*);
+    }
+
     const kit::Counters& stats() const { return stats_; }
     void reset_stats() { stats_.reset(); }
 

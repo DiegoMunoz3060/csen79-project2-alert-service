@@ -82,6 +82,10 @@ struct BenchRow {
     int runs;               // number of timed runs
     double median_ns;       // median total time of one run
     Counters counters;      // counters for ONE run (divide totals by runs before passing)
+    std::uint64_t seed = 0;
+    std::uint64_t subscriptions = 0;
+    std::uint64_t events = 0;
+    std::uint64_t pending_deliveries = 0;
 };
 
 // Appends rows to a CSV file, writing the header when the file is new or empty.
@@ -97,7 +101,8 @@ public:
         if (!out_) throw std::runtime_error("cannot write " + path);
         if (fresh)
             out_ << "team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,"
-                    "comparisons,visits,allocations,moves,extra,build_flags\n";
+                    "comparisons,visits,allocations,moves,extra,build_flags,seed,"
+                    "subscriptions,events,pending_deliveries\n";
     }
 
     void row(const BenchRow& r) {
@@ -111,7 +116,8 @@ public:
              << ',' << r.operation << ',' << r.runs << ',' << r.median_ns << ',' << per_op << ','
              << r.counters.comparisons << ',' << r.counters.visits << ','
              << r.counters.allocations << ',' << r.counters.moves << ',' << extra << ','
-             << KIT_BUILD_FLAGS << '\n';
+             << KIT_BUILD_FLAGS << ',' << r.seed << ',' << r.subscriptions << ','
+             << r.events << ',' << r.pending_deliveries << '\n';
         out_.flush();
     }
 

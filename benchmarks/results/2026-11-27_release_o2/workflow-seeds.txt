@@ -1,0 +1,8 @@
+W1 subs=1000 seed=42
+W1 subs=10000 seed=42
+W1 subs=100000 seed=42
+W1 subs=1000000 seed=42
+
+W2 subs=100000 events=10000 seed=42
+W3 subs=100000 events=10000 seed=42
+M4 subs=100000 events=10000 seed=42

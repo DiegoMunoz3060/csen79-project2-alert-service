@@ -103,6 +103,17 @@ namespace customTrie {
         return size_;
     }
 
+    template <typename T>
+    size_t hashtable<T>::memory_bytes_estimate() const {
+        size_t bytes = buckets_.capacity() * sizeof(list<entry>);
+        for (size_t i = 0; i < cap_; ++i) {
+            for (const typename list<entry>::node* p = buckets_[i].front(); p; p = p->next) {
+                bytes += sizeof(typename list<entry>::node) + p->value.len + 1;
+            }
+        }
+        return bytes;
+    }
+
 }
 
 #endif

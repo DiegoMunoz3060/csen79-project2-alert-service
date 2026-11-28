@@ -1,0 +1,22 @@
+team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,comparisons,visits,allocations,moves,extra,build_flags,seed,subscriptions,events
+team,alerts,W1,main,11000,replay,5,3.44692e+06,313.356,1811,13840,148,89386,candidates=42462;pops=3772;pushes=3803;returned=109;rotations=60,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000,10000
+team,alerts,W1,alt,11000,replay,5,3.02046e+06,274.587,22357,28176,111,89341,candidates=42462;pops=3772;pushes=3803;returned=109,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000,10000
+team,alerts,W1,stl,11000,replay,5,2.82592e+06,256.902,23142,27658,148,89133,candidates=42462;pops=3772;pushes=3803;returned=109,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000,10000
+team,alerts,W1,main,20000,replay,5,4.30576e+07,2152.88,18524,79380,1072,1001661,candidates=459600;pops=51338;pushes=51751;returned=1165;rotations=717,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,10000,10000
+team,alerts,W1,alt,20000,replay,5,4.03917e+07,2019.59,35453,95763,589,1003252,candidates=459600;pops=51338;pushes=51751;returned=1165,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,10000,10000
+team,alerts,W1,stl,20000,replay,5,3.8041e+07,1902.05,43403,87482,1072,999487,candidates=459600;pops=51338;pushes=51751;returned=1165,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,10000,10000
+team,alerts,W1,main,110000,replay,5,6.70752e+08,6097.75,197042,767440,5224,9724104,candidates=4381496;pops=551639;pushes=555929;returned=11153;rotations=4174,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W1,alt,110000,replay,5,6.25359e+08,5685.09,173436,806396,1410,9745626,candidates=4381496;pops=551639;pushes=555929;returned=11153,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W1,stl,110000,replay,5,6.42135e+08,5837.6,241357,698928,5224,9711571,candidates=4381496;pops=551639;pushes=555929;returned=11153,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W1,main,1010000,replay,5,2.15176e+10,21304.6,2079788,7709454,11204,108696793,candidates=44746233;pops=5554842;pushes=5599021;returned=113807;rotations=8956,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000000,10000
+team,alerts,W1,alt,1010000,replay,5,1.58001e+10,15643.7,1646816,8036946,1750,108791990,candidates=44746233;pops=5554842;pushes=5599021;returned=113807,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000000,10000
+team,alerts,W1,stl,1010000,replay,5,1.66593e+10,16494.4,2135378,6809419,11204,108669925,candidates=44746233;pops=5554842;pushes=5599021;returned=113807,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000000,10000
+team,alerts,W2,main,110000,replay,5,2.86559e+09,26050.8,176678,677319,4907,39690313,candidates=23088267;pops=472733;pushes=476587;returned=10054;rotations=3894,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W2,alt,110000,replay,5,2.70546e+09,24595.1,157630,713519,1378,39709655,candidates=23088267;pops=472733;pushes=476587;returned=10054,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W2,stl,110000,replay,5,2.66331e+09,24212,219263,617776,4907,39678624,candidates=23088267;pops=472733;pushes=476587;returned=10054,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W3,main,110000,replay,5,1.01401e+08,921.825,4349520,2668051,56263,515492,pops=72924;pushes=73520;returned=88447;rotations=78993,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W3,alt,110000,replay,5,8.61031e+08,7827.56,2834049,2863272,17,795908398,pops=72924;pushes=73520;returned=88447,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,W3,stl,110000,replay,5,9.89142e+07,899.22,5241949,409985,56263,278508,pops=72924;pushes=73520;returned=88447,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,M4,main,110000,replay,5,4.17797e+08,3798.16,1667309,891883,49999,168371,candidates=2987;returned=3978;rotations=51968,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,M4,alt,110000,replay,5,1.89842e+07,172.584,825104,877630,17,12467,candidates=2987;returned=3978,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000
+team,alerts,M4,stl,110000,replay,5,2.659e+07,241.727,5457122,126937,49999,12467,candidates=2987;returned=3978,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000

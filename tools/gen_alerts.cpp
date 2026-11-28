@@ -120,31 +120,35 @@ int main(int argc, char** argv) {
         out += "SUB " + user_name(u) + " " + topic + extra + "\n";
     }
 
+    // Keep the event stream identical across subscription scales.
+    kit::Rng event_rng(seed + 1);
     long long w3_price = 100000;
     for (long long e = 0; e < events; ++e) {
-        double r = rng.uniform();
+        double r = event_rng.uniform();
         if (workload == "W3" && r < 0.8) {
-            w3_price -= rng.between(1, 20);
+            w3_price -= event_rng.between(1, 20);
             if (w3_price < 100) w3_price = 100;
             out += "PRICE " + items[0] + " " + kit::cents(w3_price) + "\n";
         } else if (r < 0.70) {
-            std::string topic = workload == "W2" && rng.chance(0.1) ? "news/world/s0" : leaves[rng.between(0, (long long)leaves.size() - 1)];
+            std::string topic = workload == "W2" && event_rng.chance(0.1)
+                                    ? "news/world/s0"
+                                    : leaves[event_rng.between(0, (long long)leaves.size() - 1)];
             out += "PUB " + topic + " m" + std::to_string(e) + "\n";
         } else if (r < 0.85) {
-            size_t k = item_zipf.sample(rng);
-            price[k] = price[k] * rng.between(85, 105) / 100;
+            size_t k = item_zipf.sample(event_rng);
+            price[k] = price[k] * event_rng.between(85, 105) / 100;
             if (price[k] < 100) price[k] = 100;
             out += "PRICE " + items[k] + " " + kit::cents(price[k]) + "\n";
         } else if (r < 0.95) {
             out += "TICK 30\n";
         } else if (r < 0.98 && !made.empty()) {
-            size_t k = static_cast<size_t>(rng.between(0, (long long)made.size() - 1));
+            size_t k = static_cast<size_t>(event_rng.between(0, (long long)made.size() - 1));
             out += "UNSUB " + user_name(made[k].first) + " " + made[k].second + "\n";
             made[k] = made.back();
             made.pop_back();
         } else {
-            long long u = rng.between(0, users - 1);
-            out += (rng.chance(0.5) ? "INBOX " : "HISTORY ") + user_name(u) + "\n";
+            long long u = event_rng.between(0, users - 1);
+            out += (event_rng.chance(0.5) ? "INBOX " : "HISTORY ") + user_name(u) + "\n";
         }
     }
     const std::filesystem::path output_file(output_path);

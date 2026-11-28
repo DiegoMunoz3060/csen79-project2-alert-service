@@ -1,17 +1,21 @@
+#include <algorithm>
 #include <cctype>
 #include <cstdint>
 #include <cstdlib>
+#include <fstream>
+#include <filesystem>
+#include <cstdio>
 #include <iostream>
 #include <memory>
+#include <map>
+#include <sstream>
 #include <string>
+#include <sys/utsname.h>
 #include <vector>
 
 #include "kit/bench.h"
 #include "kit/counters.h"
-
-// TODO: Include your team's shared headers once finalized.
-// #include "parser.h"
-// #include "alert_engine.h"
+#include "team/alert_service.h"
 
 namespace kit {
 
@@ -20,24 +24,45 @@ namespace kit {
 // ============================================================================
 
 struct HarnessConfig {
-    std::string team = "team0";
+    std::string team = "team";
     std::string workload = "W1";
     std::string impl = "main";
     std::string operation = "replay";  // "replay" (all cmds) or "events" (post-SUB)
     std::string input_path;
     std::string csv_path = "benchmarks/raw_csv/results.csv";
+    std::uint64_t seed = 42;
+    std::uint64_t subscriptions = 0;
+    std::uint64_t events = 0;
+    std::uint64_t pending_deliveries = 0;
     int runs = 5;
-};
-
-// Stub command type. Replace with the parsed command type from parser.h.
-struct ParsedCommand {
-    std::string raw;
-    bool is_sub = false;
+    bool quiet = false;
+    bool timing_only = false;
 };
 
 struct PreparsedInput {
-    std::vector<ParsedCommand> commands;
+    std::vector<team::ParsedCommand> commands;
     std::size_t initial_subs = 0;
+};
+
+struct CommandCounts {
+    std::uint64_t count = 0;
+    std::uint64_t comparisons_sum = 0;
+    std::uint64_t comparisons_max = 0;
+    std::uint64_t visits_sum = 0;
+    std::uint64_t visits_max = 0;
+    std::uint64_t allocations_sum = 0;
+    std::uint64_t allocations_max = 0;
+    std::uint64_t moves_sum = 0;
+    std::uint64_t moves_max = 0;
+    std::map<std::string, std::uint64_t> extra_sum;
+    std::map<std::string, std::uint64_t> extra_max;
+};
+
+struct MemoryEstimate {
+    std::size_t topic_elements = 0;
+    std::size_t topic_bytes = 0;
+    std::size_t price_elements = 0;
+    std::size_t price_bytes = 0;
 };
 
 HarnessConfig parse_args(int argc, char** argv) {
@@ -57,6 +82,12 @@ HarnessConfig parse_args(int argc, char** argv) {
         else if (a == "--op") cfg.operation = next();
         else if (a == "--input") cfg.input_path = next();
         else if (a == "--csv") cfg.csv_path = next();
+        else if (a == "--seed") cfg.seed = std::stoull(next());
+        else if (a == "--subscriptions") cfg.subscriptions = std::stoull(next());
+        else if (a == "--events") cfg.events = std::stoull(next());
+        else if (a == "--pending-deliveries") cfg.pending_deliveries = std::stoull(next());
+        else if (a == "--quiet") cfg.quiet = true;
+        else if (a == "--timing-only") cfg.timing_only = true;
         else if (a == "--runs") cfg.runs = std::stoi(next());
         else {
             std::cerr << "unknown option: " << a << '\n';
@@ -69,6 +100,12 @@ HarnessConfig parse_args(int argc, char** argv) {
     }
     if (cfg.operation != "replay" && cfg.operation != "events") {
         std::cerr << "--op must be replay or events\n";
+        std::exit(2);
+    }
+    if (cfg.impl != "main" && cfg.impl != "alt" && cfg.impl != "stl" &&
+        cfg.impl != "trie_sorted" && cfg.impl != "trie_stl_price" &&
+        cfg.impl != "stl_topic_avl") {
+        std::cerr << "invalid --impl configuration\n";
         std::exit(2);
     }
     if (cfg.runs < 1) {
@@ -94,11 +131,10 @@ PreparsedInput load_and_preparse(const std::string& path) {
         }
 
         // TODO: Call your App Lead's parser function here instead of storing raw text.
-        ParsedCommand cmd;
-        cmd.raw = line.substr(pos);
-        cmd.is_sub = (cmd.raw.rfind("SUB ", 0) == 0);
+        team::ParsedCommand cmd = team::parse_command(line.substr(pos));
+        bool is_sub = cmd.type == team::CommandType::Sub;
 
-        if (in_leading_subs && cmd.is_sub) {
+        if (in_leading_subs && is_sub) {
             ++out.initial_subs;
         } else {
             in_leading_subs = false;
@@ -108,44 +144,221 @@ PreparsedInput load_and_preparse(const std::string& path) {
     return out;
 }
 
-// ============================================================================
-// Section 2: Engine Factory / Adapter
-// ============================================================================
+template <class Service>
+double run_service(const HarnessConfig& cfg, const PreparsedInput& input,
+                   std::size_t timed_begin, kit::Counters& one_run) {
+    std::unique_ptr<Service> engine;
+    auto setup = [&]() {
+        engine = std::make_unique<Service>(10, cfg.quiet);
+        if (cfg.operation == "events") {
+            std::ostringstream sink;
+            for (std::size_t i = 0; i < timed_begin; ++i) {
+                engine->execute(input.commands[i], sink);
+            }
+            engine->reset_stats();
+        }
+    };
+    auto body = [&]() {
+        std::ostringstream sink;
+        for (std::size_t i = timed_begin; i < input.commands.size(); ++i) {
+            engine->execute(input.commands[i], sink);
+        }
+    };
+    auto after = [&]() {
+        one_run = engine->total_stats();
+    };
+    double median = kit::median_ns(cfg.runs, setup, body, after);
 
-// Stub engine. Replace with your team's AlertEngine in quiet mode (--quiet).
-class EngineStub {
-public:
-    explicit EngineStub(const std::string& impl_name) : impl_(impl_name) {}
+    return median;
+}
 
-    void execute(const ParsedCommand& cmd) {
-        (void)cmd;
-        KIT_COUNT(counters_, visits);
+std::string command_name(team::CommandType type) {
+    switch (type) {
+        case team::CommandType::Sub: return "SUB";
+        case team::CommandType::Unsub: return "UNSUB";
+        case team::CommandType::Pub: return "PUB";
+        case team::CommandType::Price: return "PRICE";
+        case team::CommandType::Tick: return "TICK";
+        case team::CommandType::Inbox: return "INBOX";
+        case team::CommandType::History: return "HISTORY";
+        case team::CommandType::Stats: return "STATS";
+        case team::CommandType::Ignore: return "IGNORE";
+        case team::CommandType::Error: return "ERROR";
     }
+    return "UNKNOWN";
+}
 
-    void reset_counters() { counters_.reset(); }
-
-    kit::Counters get_counters() const {
-        kit::Counters c = counters_;
-        c.extra["bytes_per_elem"] = bytes_per_element();
-        return c;
+template <class Service>
+std::map<std::string, CommandCounts> collect_m1(const HarnessConfig& cfg,
+                                                const PreparsedInput& input,
+                                                std::size_t timed_begin) {
+    Service engine(10, true);
+    std::ostringstream sink;
+    for (std::size_t i = 0; i < timed_begin; ++i) {
+        engine.execute(input.commands[i], sink);
     }
+    engine.reset_stats();
 
-    std::uint64_t bytes_per_element() const {
-        // TODO: Return sizeof(Node) + overhead for M5.
-        return 0;
+    std::map<std::string, CommandCounts> counts;
+    for (std::size_t i = timed_begin; i < input.commands.size(); ++i) {
+        kit::Counters before = engine.total_stats();
+        engine.execute(input.commands[i], sink);
+        kit::Counters delta = engine.total_stats();
+        delta.comparisons -= before.comparisons;
+        delta.visits -= before.visits;
+        delta.allocations -= before.allocations;
+        delta.moves -= before.moves;
+        for (const auto& [key, total] : delta.extra) {
+            std::uint64_t previous = 0;
+            auto old = before.extra.find(key);
+            if (old != before.extra.end()) {
+                previous = old->second;
+            }
+            delta.extra[key] = total - previous;
+        }
+
+        const std::string name = command_name(input.commands[i].type);
+        CommandCounts& row = counts[name];
+        ++row.count;
+        row.comparisons_sum += delta.comparisons;
+        row.comparisons_max = std::max(row.comparisons_max, delta.comparisons);
+        row.visits_sum += delta.visits;
+        row.visits_max = std::max(row.visits_max, delta.visits);
+        row.allocations_sum += delta.allocations;
+        row.allocations_max = std::max(row.allocations_max, delta.allocations);
+        row.moves_sum += delta.moves;
+        row.moves_max = std::max(row.moves_max, delta.moves);
+        for (const auto& [key, value] : delta.extra) {
+            row.extra_sum[key] += value;
+            row.extra_max[key] = std::max(row.extra_max[key], value);
+        }
     }
+    (void)cfg;
+    return counts;
+}
 
-private:
-    std::string impl_;
-    kit::Counters counters_;
-};
+template <class Service>
+MemoryEstimate collect_memory(const PreparsedInput& input) {
+    Service engine(10, true);
+    std::ostringstream sink;
+    for (std::size_t i = 0; i < input.initial_subs; ++i) {
+        engine.execute(input.commands[i], sink);
+    }
+    return MemoryEstimate{
+        engine.topic_stored_elements(),
+        engine.topic_memory_bytes_estimate(),
+        engine.price_stored_elements(),
+        engine.price_memory_bytes_estimate()
+    };
+}
+
+void write_m1(const HarnessConfig& cfg,
+              const std::map<std::string, CommandCounts>& counts) {
+    std::string path = "benchmarks/raw_csv/m1_operations.csv";
+    std::ofstream out(path, std::ios::app);
+    if (out.tellp() == 0) {
+        out << "team,workload,impl,command,count,comparisons_avg,comparisons_max,"
+               "visits_avg,visits_max,allocations_avg,allocations_max,moves_avg,moves_max,"
+               "extra_avg,extra_max,seed,subscriptions,events,pending_deliveries\n";
+    }
+    for (const auto& [name, values] : counts) {
+        const CommandCounts& command_values = values;
+        auto average = [&](std::uint64_t sum) {
+            return command_values.count
+                ? static_cast<double>(sum) / command_values.count : 0.0;
+        };
+        out << cfg.team << ',' << cfg.workload << ',' << cfg.impl << ',' << name << ','
+            << command_values.count << ',' << average(command_values.comparisons_sum) << ','
+            << command_values.comparisons_max << ',' << average(command_values.visits_sum) << ','
+            << command_values.visits_max << ',' << average(command_values.allocations_sum) << ','
+            << command_values.allocations_max << ',' << average(command_values.moves_sum) << ','
+            << command_values.moves_max << ',';
+        auto write_extras = [&](const std::map<std::string, std::uint64_t>& values,
+                                bool average_values) {
+            bool first = true;
+            for (const auto& [key, value] : values) {
+                if (!first) {
+                    out << ';';
+                }
+                first = false;
+                out << key << '=';
+                if (average_values) {
+                    out << static_cast<double>(value) / command_values.count;
+                } else {
+                    out << value;
+                }
+            }
+        };
+        write_extras(command_values.extra_sum, true);
+        out << ',';
+        write_extras(command_values.extra_max, false);
+        out << ',' << cfg.seed << ',' << cfg.subscriptions << ','
+            << cfg.events << ',' << cfg.pending_deliveries << '\n';
+    }
+}
+
+void write_m5(const HarnessConfig& cfg, const MemoryEstimate& memory) {
+    std::string path = "benchmarks/raw_csv/m5_memory.csv";
+    std::ofstream out(path, std::ios::app);
+    if (out.tellp() == 0) {
+        out << "team,workload,impl,topic_elements,topic_estimated_bytes,topic_bytes_per_element,"
+               "price_elements,price_estimated_bytes,price_bytes_per_element,"
+               "allocator_metadata_included,seed,subscriptions,events,pending_deliveries\n";
+    }
+    const double topic_per_element = memory.topic_elements
+        ? static_cast<double>(memory.topic_bytes) / memory.topic_elements : 0.0;
+    const double price_per_element = memory.price_elements
+        ? static_cast<double>(memory.price_bytes) / memory.price_elements : 0.0;
+    out << cfg.team << ',' << cfg.workload << ',' << cfg.impl << ','
+        << memory.topic_elements << ',' << memory.topic_bytes << ',' << topic_per_element << ','
+        << memory.price_elements << ',' << memory.price_bytes << ',' << price_per_element
+        << ",no," << cfg.seed << ',' << cfg.subscriptions << ',' << cfg.events << ','
+        << cfg.pending_deliveries << '\n';
+}
+
+void write_machine_info() {
+    std::string path = "benchmarks/raw_csv/machine.csv";
+    std::ifstream probe(path);
+    if (probe.good() && probe.peek() != std::ifstream::traits_type::eof()) {
+        return;
+    }
+    utsname u{};
+    uname(&u);
+    std::string cpu = "unknown";
+    std::FILE* pipe = popen(
+        "if [ \"$(uname)\" = \"Darwin\" ]; then sysctl -n machdep.cpu.brand_string; "
+        "else grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-; fi",
+        "r");
+    if (pipe) {
+        char buffer[256];
+        if (std::fgets(buffer, sizeof(buffer), pipe)) {
+            cpu = buffer;
+            while (!cpu.empty() && (cpu.back() == '\n' || cpu.back() == '\r')) cpu.pop_back();
+        }
+        pclose(pipe);
+    }
+    std::ofstream out(path);
+    out << "os,release,machine,cpu\n";
+    auto csv_field = [](std::string value) {
+        if (value.find_first_of(",\"\n") == std::string::npos) return value;
+        std::string escaped = "\"";
+        for (char ch : value) escaped += ch == '"' ? "\"\"" : std::string(1, ch);
+        escaped += '"';
+        return escaped;
+    };
+    out << csv_field(u.sysname) << ',' << csv_field(u.release) << ','
+        << csv_field(u.machine) << ',' << csv_field(cpu) << '\n';
+}
 
 }  // namespace
 using namespace kit; 
 
 int main(int argc, char** argv) {
-    // Section 1: Read and parse input before starting the clock.
     HarnessConfig cfg = parse_args(argc, argv);
+    std::filesystem::create_directories("benchmarks/raw_csv");
+    write_machine_info();
+
+    // Parse the entire input before any timed setup or replay.
     PreparsedInput input = load_and_preparse(cfg.input_path);
 
     std::size_t timed_begin = 0;
@@ -156,32 +369,57 @@ int main(int argc, char** argv) {
     const std::uint64_t op_count =
         (timed_end > timed_begin) ? static_cast<std::uint64_t>(timed_end - timed_begin) : 0;
 
-    // Section 2 & 3: Fresh setup, steady_clock timed body, median of N runs.
-    std::unique_ptr<EngineStub> engine;
     kit::Counters one_run_counters;
+    double median = 0.0;
+    std::map<std::string, CommandCounts> m1_counts;
+    MemoryEstimate memory;
 
-    auto setup = [&]() {
-        engine = std::make_unique<EngineStub>(cfg.impl);
-        if (cfg.operation == "events") {
-            for (std::size_t i = 0; i < timed_begin; ++i) {
-                engine->execute(input.commands[i]);
-            }
-            engine->reset_counters();
+    if (cfg.impl == "main") {
+        median = run_service<team::MainAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::MainAlertService::M1CounterService>(cfg, input, 0);
+            memory = collect_memory<team::MainAlertService>(input);
         }
-    };
-
-    auto body = [&]() {
-        for (std::size_t i = timed_begin; i < timed_end; ++i) {
-            engine->execute(input.commands[i]);
+    } else if (cfg.impl == "alt") {
+        median = run_service<team::AltAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::AltAlertService::M1CounterService>(cfg, input, 0);
+            memory = collect_memory<team::AltAlertService>(input);
         }
-    };
-
-    auto after = [&]() {
-        // Deterministic workload: each run produces identical counts for one run.
-        one_run_counters = engine->get_counters();
-    };
-
-    double median = kit::median_ns(cfg.runs, setup, body, after);
+    } else if (cfg.impl == "stl") {
+        median = run_service<team::StlAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::StlAlertService::M1CounterService>(cfg, input, 0);
+            memory = collect_memory<team::StlAlertService>(input);
+        }
+    } else if (cfg.impl == "trie_sorted") {
+        median = run_service<team::TrieSortedPriceAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::TrieSortedPriceAlertService::M1CounterService>(
+                cfg, input, 0);
+            memory = collect_memory<team::TrieSortedPriceAlertService>(input);
+        }
+    } else if (cfg.impl == "trie_stl_price") {
+        median = run_service<team::TrieStlPriceAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::TrieStlPriceAlertService::M1CounterService>(
+                cfg, input, 0);
+            memory = collect_memory<team::TrieStlPriceAlertService>(input);
+        }
+    } else {
+        median = run_service<team::StlTopicAVLAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::StlTopicAVLAlertService::M1CounterService>(
+                cfg, input, 0);
+            memory = collect_memory<team::StlTopicAVLAlertService>(input);
+        }
+    }
 
     // Section 4: Write one standardized CSV row.
     kit::CsvWriter csv(cfg.csv_path);
@@ -194,11 +432,19 @@ int main(int argc, char** argv) {
         cfg.operation,
         cfg.runs,
         median,
-        one_run_counters
+        one_run_counters,
+        cfg.seed,
+        cfg.subscriptions,
+        cfg.events,
+        cfg.pending_deliveries
     });
+    if (!cfg.timing_only) {
+        write_m1(cfg, m1_counts);
+        write_m5(cfg, memory);
+    }
 
     double ns_per_op = op_count ? median / static_cast<double>(op_count) : 0.0;
-    std::cerr << cfg.workload << " [" << cfg.impl << "] " << cfg.operation
+    std::cout << cfg.workload << " [" << cfg.impl << "] " << cfg.operation
               << " n=" << op_count << " median_ns=" << median
               << " ns_per_op=" << ns_per_op << '\n';
     return 0;

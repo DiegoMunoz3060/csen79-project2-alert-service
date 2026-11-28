@@ -78,9 +78,13 @@ template <
     class TopicStore = StlTopicStore<std::uint64_t>,
     class PriceIndex = StlPriceThresholdMap<std::int64_t, std::uint64_t>,
     class Scheduler = StlDeliveryScheduler,
-    class InboxBuffer = StlBoundedInbox<AlertRecord>>
+    class InboxBuffer = StlBoundedInbox<AlertRecord>,
+    bool AggregateInboxCounters = false>
 class AlertService {
 public:
+    using M1CounterService = AlertService<
+        TopicStore, PriceIndex, Scheduler, InboxBuffer, true>;
+
     explicit AlertService(std::size_t inbox_capacity = 10, bool quiet = false)
         : inbox_capacity_(inbox_capacity), quiet_(quiet) {
         // Reserve slot 0 so valid subscription IDs start at 1.
@@ -154,11 +158,40 @@ public:
     kit::Counters scheduler_stats() const { return scheduler_.stats(); }
 
     kit::Counters inbox_stats() const {
+        if constexpr (AggregateInboxCounters) {
+            return aggregated_inbox_stats_;
+        }
         kit::Counters total;
         for (const auto& u : users_) {
             total += u.inbox.stats();
         }
         return total;
+    }
+
+    std::size_t topic_memory_bytes_estimate() const {
+        return topics_.memory_bytes_estimate();
+    }
+
+    std::size_t topic_stored_elements() const {
+        return topics_.subscriber_count();
+    }
+
+    std::size_t price_memory_bytes_estimate() const {
+        std::size_t bytes = 0;
+        for (const auto& [item, state] : items_) {
+            (void)item;
+            bytes += state.thresholds.memory_bytes_estimate();
+        }
+        return bytes;
+    }
+
+    std::size_t price_stored_elements() const {
+        std::size_t count = 0;
+        for (const auto& [item, state] : items_) {
+            (void)item;
+            count += state.thresholds.subscriber_count();
+        }
+        return count;
     }
 
     kit::Counters total_stats() const {
@@ -179,6 +212,7 @@ public:
         for (auto& u : users_) {
             u.inbox.reset_stats();
         }
+        aggregated_inbox_stats_.reset();
     }
 
 private:
@@ -191,6 +225,27 @@ private:
         UserRecord(std::string n, std::size_t inbox_cap)
             : name(std::move(n)), inbox(inbox_cap) {}
     };
+
+    template <class Operation>
+    void track_inbox_operation(UserRecord& user, Operation&& operation) {
+        if constexpr (AggregateInboxCounters) {
+            const kit::Counters before = user.inbox.stats();
+            operation();
+            const kit::Counters after = user.inbox.stats();
+            kit::Counters delta;
+            delta.comparisons = after.comparisons - before.comparisons;
+            delta.visits = after.visits - before.visits;
+            delta.allocations = after.allocations - before.allocations;
+            delta.moves = after.moves - before.moves;
+            for (const auto& [key, value] : after.extra) {
+                auto previous = before.extra.find(key);
+                delta.extra[key] = value - (previous == before.extra.end() ? 0 : previous->second);
+            }
+            aggregated_inbox_stats_ += delta;
+        } else {
+            operation();
+        }
+    }
 
     struct ItemPriceState {
         bool has_price = false;
@@ -222,7 +277,7 @@ private:
         alert.time = delivery_time;
         alert.topic = topic;
         alert.message = message;
-        u.inbox.push(alert);
+        track_inbox_operation(u, [&]() { u.inbox.push(alert); });
 
         HistoryEntry hist;
         hist.time = delivery_time;
@@ -250,7 +305,7 @@ private:
         alert.is_price = true;
         alert.price_new = new_price;
         alert.price_threshold = threshold;
-        u.inbox.push(alert);
+        track_inbox_operation(u, [&]() { u.inbox.push(alert); });
 
         HistoryEntry hist;
         hist.time = delivery_time;
@@ -469,11 +524,13 @@ private:
         }
         auto uit = user_ids_.find(cmd.user);
         if (uit != user_ids_.end()) {
-            const auto& u = users_[uit->second];
+            auto& u = users_[uit->second];
             std::size_t limit = cmd.has_limit ? cmd.limit : inbox_capacity_;
-            u.inbox.visit_last_oldest_first(limit, [&](const AlertRecord& a) {
-                out << "ALERT " << format_time(a.time) << ' ' << u.name << ' '
-                    << a.topic << ' ' << a.formatted_message() << '\n';
+            track_inbox_operation(u, [&]() {
+                u.inbox.visit_last_oldest_first(limit, [&](const AlertRecord& a) {
+                    out << "ALERT " << format_time(a.time) << ' ' << u.name << ' '
+                        << a.topic << ' ' << a.formatted_message() << '\n';
+                });
             });
         }
         out << "END\n";
@@ -526,6 +583,7 @@ private:
 
     std::size_t inbox_capacity_ = 10;
     bool quiet_ = false;
+    kit::Counters aggregated_inbox_stats_;
     std::int64_t now_minutes_ = 0;
 
     TopicStore topics_;
@@ -560,6 +618,24 @@ using AltAlertService = AlertService<
 using StlAlertService = AlertService<
     StlTopicStore<std::uint64_t>,
     StlPriceThresholdMap<std::int64_t, std::uint64_t>,
+    StlDeliveryScheduler,
+    StlBoundedInbox<AlertRecord>>;
+
+using TrieSortedPriceAlertService = AlertService<
+    TrieTopicStore<std::uint64_t>,
+    SortedThresholdArray<std::int64_t, std::uint64_t>,
+    StlDeliveryScheduler,
+    StlBoundedInbox<AlertRecord>>;
+
+using TrieStlPriceAlertService = AlertService<
+    TrieTopicStore<std::uint64_t>,
+    StlPriceThresholdMap<std::int64_t, std::uint64_t>,
+    StlDeliveryScheduler,
+    StlBoundedInbox<AlertRecord>>;
+
+using StlTopicAVLAlertService = AlertService<
+    StlTopicStore<std::uint64_t>,
+    PriceThresholdAVL<std::int64_t, std::uint64_t>,
     StlDeliveryScheduler,
     StlBoundedInbox<AlertRecord>>;
 

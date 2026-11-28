@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620">
+<rect width="100%" height="100%" fill="white"/>
+<text x="85" y="34" font-family="sans-serif" font-size="20">M2 W3: time/op and operation counts per operation (log-log)</text>
+<rect x="85" y="100" width="430" height="470" fill="white" stroke="#333"/>
+<text x="91" y="90" font-family="sans-serif" font-size="15">Median nanoseconds per timed event</text>
+<circle cx="85.0" cy="570.0" r="5" fill="#1f77b4"/>
+<circle cx="228.3" cy="432.8" r="5" fill="#1f77b4"/>
+<circle cx="371.7" cy="248.2" r="5" fill="#1f77b4"/>
+<circle cx="515.0" cy="100.0" r="5" fill="#1f77b4"/>
+<text x="67.0" y="588" font-family="sans-serif" font-size="10">1000</text>
+<text x="210.3" y="588" font-family="sans-serif" font-size="10">10000</text>
+<text x="353.7" y="588" font-family="sans-serif" font-size="10">100000</text>
+<text x="497.0" y="588" font-family="sans-serif" font-size="10">1000000</text>
+<text x="265.0" y="606" font-family="sans-serif" font-size="11">Subscriptions</text>
+<text x="47" y="335.0" transform="rotate(-90 47 335.0)" font-family="sans-serif" font-size="11">ns_per_op</text>
+<rect x="615" y="100" width="430" height="470" fill="white" stroke="#333"/>
+<text x="621" y="90" font-family="sans-serif" font-size="15">Built-in operations per timed event</text>
+<polyline points="615.0,445.6 758.3,346.1 901.7,221.4 1045.0,100.0" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="615.0" cy="445.6" r="4" fill="#1f77b4"/>
+<circle cx="758.3" cy="346.1" r="4" fill="#1f77b4"/>
+<circle cx="901.7" cy="221.4" r="4" fill="#1f77b4"/>
+<circle cx="1045.0" cy="100.0" r="4" fill="#1f77b4"/>
+<polyline points="615.0,478.0 758.3,378.0 901.7,253.8 1045.0,132.4" fill="none" stroke="#ff7f0e" stroke-width="2"/>
+<circle cx="615.0" cy="478.0" r="4" fill="#ff7f0e"/>
+<circle cx="758.3" cy="378.0" r="4" fill="#ff7f0e"/>
+<circle cx="901.7" cy="253.8" r="4" fill="#ff7f0e"/>
+<circle cx="1045.0" cy="132.4" r="4" fill="#ff7f0e"/>
+<circle cx="615.0" cy="570.0" r="4" fill="white" stroke="#2ca02c"/>
+<text x="611.0" y="563.0" fill="#2ca02c" font-family="sans-serif" font-size="9">0</text>
+<circle cx="758.3" cy="570.0" r="4" fill="white" stroke="#2ca02c"/>
+<text x="754.3" y="563.0" fill="#2ca02c" font-family="sans-serif" font-size="9">0</text>
+<circle cx="901.7" cy="570.0" r="4" fill="white" stroke="#2ca02c"/>
+<text x="897.7" y="563.0" fill="#2ca02c" font-family="sans-serif" font-size="9">0</text>
+<circle cx="1045.0" cy="570.0" r="4" fill="white" stroke="#2ca02c"/>
+<text x="1041.0" y="563.0" fill="#2ca02c" font-family="sans-serif" font-size="9">0</text>
+<polyline points="615.0,570.0 758.3,454.3 901.7,337.6 1045.0,178.5" fill="none" stroke="#9467bd" stroke-width="2"/>
+<circle cx="615.0" cy="570.0" r="4" fill="#9467bd"/>
+<circle cx="758.3" cy="454.3" r="4" fill="#9467bd"/>
+<circle cx="901.7" cy="337.6" r="4" fill="#9467bd"/>
+<circle cx="1045.0" cy="178.5" r="4" fill="#9467bd"/>
+<text x="597.0" y="588" font-family="sans-serif" font-size="10">1000</text>
+<text x="740.3" y="588" font-family="sans-serif" font-size="10">10000</text>
+<text x="883.7" y="588" font-family="sans-serif" font-size="10">100000</text>
+<text x="1027.0" y="588" font-family="sans-serif" font-size="10">1000000</text>
+<text x="795.0" y="606" font-family="sans-serif" font-size="11">Subscriptions</text>
+<text x="577" y="335.0" transform="rotate(-90 577 335.0)" font-family="sans-serif" font-size="11">Operations per event</text>
+<text x="623" y="602" fill="#1f77b4" font-family="sans-serif" font-size="12">comparisons</text>
+<text x="728" y="602" fill="#ff7f0e" font-family="sans-serif" font-size="12">visits</text>
+<text x="833" y="602" fill="#2ca02c" font-family="sans-serif" font-size="12">allocations</text>
+<text x="938" y="602" fill="#9467bd" font-family="sans-serif" font-size="12">moves</text>
+<text x="1035" y="602" font-family="sans-serif" font-size="10">zero values marked at baseline</text>
+</svg>

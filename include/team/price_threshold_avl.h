@@ -108,6 +108,9 @@ public:
     bool empty() const { return node_count_ == 0; }
     std::size_t size() const { return node_count_; }
     std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t memory_bytes_estimate() const {
+        return sizeof(*this) + subtree_memory_bytes(root_);
+    }
     int height() const { return node_height(root_); }
 
     bool check_invariants() const {
@@ -126,6 +129,14 @@ public:
     static constexpr std::size_t node_bytes() { return sizeof(Node); }
 
 private:
+    static std::size_t subtree_memory_bytes(const Node* n) {
+        if (!n) {
+            return 0;
+        }
+        return sizeof(Node) + n->subscribers.capacity() * sizeof(Value) +
+               subtree_memory_bytes(n->left) + subtree_memory_bytes(n->right);
+    }
+
     static int node_height(const Node* n) { return n ? n->height : 0; }
 
     static int balance_factor(const Node* n) {

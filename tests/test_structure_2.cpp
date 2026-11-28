@@ -40,6 +40,7 @@ void run_core_behavior_suite() {
     CHECK(idx.size() == 1);
     CHECK(idx.subscriber_count() == 1);
     CHECK(idx.check_invariants());
+    CHECK(idx.memory_bytes_estimate() > 0);
 
     // Boundary checks: exclusive lower bound (new < t), inclusive upper bound (t <= old)
     CHECK(collect_crossed(idx, 60000, 70000).empty());             // landed exactly on threshold

@@ -1,0 +1,6 @@
+team,workload,impl,command,count,comparisons_avg,comparisons_max,visits_avg,visits_max,allocations_avg,allocations_max,moves_avg,moves_max,extra_avg,extra_max,seed,subscriptions,events,pending_deliveries
+team,M4,stl_topic_avl,INBOX,509,0,0,0,0,0,0,0,0,candidates=0;returned=0;rotations=0,candidates=0;returned=0;rotations=0,42,100000,10000,0
+team,M4,stl_topic_avl,PRICE,3979,49.23,64,25.6147,33,0,0,2.49636,4,candidates=0;returned=0.999749;rotations=0.498869,candidates=0;returned=1;rotations=1,42,100000,10000,0
+team,M4,stl_topic_avl,PUB,2987,2,2,2,2,0,0,1.99665,2,candidates=1;returned=0;rotations=0,candidates=1;returned=0;rotations=0,42,100000,10000,0
+team,M4,stl_topic_avl,SUB,100000,14.689,32,7.8445,16,0.49999,1,1.49949,3,rotations=0.49983,rotations=1,42,100000,10000,0
+team,M4,stl_topic_avl,UNSUB,2525,1,1,2,2,0,0,1,1,candidates=0;returned=0;rotations=0,candidates=0;returned=0;rotations=0,42,100000,10000,0

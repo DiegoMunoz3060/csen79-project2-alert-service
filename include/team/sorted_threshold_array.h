@@ -101,6 +101,13 @@ public:
     bool empty() const { return entries_.empty(); }
     std::size_t size() const { return entries_.size(); }
     std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t memory_bytes_estimate() const {
+        std::size_t bytes = sizeof(*this) + entries_.capacity() * sizeof(Entry);
+        for (const Entry& entry : entries_) {
+            bytes += entry.subscribers.capacity() * sizeof(Value);
+        }
+        return bytes;
+    }
 
     bool check_invariants() const {
         std::size_t counted = 0;

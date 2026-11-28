@@ -2,7 +2,7 @@
 // Generates deterministic Project 2 workloads (W1, W2, W3, M4).
 //
 // Usage:
-//   generator --workload W1|W2|W3|M4 [--subs 100000] [--events 10000]
+//   generator --workload W1|W2|W3|M4|PENDING [--subs 100000] [--events 10000]
 //             [--seed 42] [--output path.txt]
 
 #include <cstdio>
@@ -49,8 +49,9 @@ GenConfig parse_args(int argc, char** argv) {
         }
     }
     if (cfg.workload != "W1" && cfg.workload != "W2" &&
-        cfg.workload != "W3" && cfg.workload != "M4") {
-        std::cerr << "workload must be W1, W2, W3, or M4\n";
+        cfg.workload != "W3" && cfg.workload != "M4" &&
+        cfg.workload != "PENDING") {
+        std::cerr << "workload must be W1, W2, W3, M4, or PENDING\n";
         std::exit(2);
     }
     if (cfg.subs < 0 || cfg.events < 0) {
@@ -109,6 +110,14 @@ void generate_m4(const GenConfig& cfg, kit::Rng& rng, std::string& out) {
     }
 }
 //what is this based on? where in the pdf? can we make this up? do the examples include these? 
+void generate_pending(const GenConfig& cfg, std::string& out) {
+    for (long long i = 0; i < cfg.subs; ++i) {
+        out += "SUB " + user_name(i) + " news/pending every 1\n";
+    }
+    out += "PUB news/pending pending-event\n";
+    out += "TICK 60\n";
+}
+
 void generate_standard(const GenConfig& cfg, kit::Rng& rng, std::string& out) {
     const char* news[] = {"world", "sports", "tech", "business", "science",
                           "health", "politics", "culture", "travel", "local"};
@@ -238,6 +247,8 @@ int main(int argc, char** argv) {
 
     if (cfg.workload == "M4") {
         generate_m4(cfg, rng, out);
+    } else if (cfg.workload == "PENDING") {
+        generate_pending(cfg, out);
     } else {
         generate_standard(cfg, rng, out);
     }

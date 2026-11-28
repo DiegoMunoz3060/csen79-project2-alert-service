@@ -152,6 +152,22 @@ namespace customTrie {
         }
     }
 
+    template <typename T>
+    size_t trie<T>::nodeCount() const {
+        return size_;
+    }
+
+    template <typename T>
+    size_t trie<T>::memoryBytesEstimate() const {
+        size_t bytes = cap_ * sizeof(node*);
+        for (size_t i = 0; i < size_; ++i) {
+            bytes += sizeof(node);
+            bytes += nodes_[i]->children.memory_bytes_estimate();
+            bytes += nodes_[i]->subscribers.capacity() * sizeof(T*);
+        }
+        return bytes;
+    }
+
 }
 
 #endif

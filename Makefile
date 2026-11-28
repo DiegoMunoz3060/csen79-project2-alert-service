@@ -1,16 +1,44 @@
 BUILD_DIR ?= build
+ifeq ($(shell command -v cmake 2>/dev/null),)
+CMAKE ?= /Applications/CMake.app/Contents/bin/cmake
+else
+CMAKE ?= cmake
+endif
 
 .PHONY: build test bench clean
 
 build:
-	cmake -S . -B $(BUILD_DIR)
-	cmake --build $(BUILD_DIR)
+	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Release
+	$(CMAKE) --build $(BUILD_DIR)
 
 test: build
-	@echo "Test harness scaffolded; add tests and wire them into CMake."
+	./$(BUILD_DIR)/tests
 
 bench: build
-	@echo "Benchmark scaffolded; implement workloads before running benchmarks."
+	$(CMAKE) --build $(BUILD_DIR) --target generate_workloads workload_m3_w1_100k workload_m3_w2_100k workload_m3_w3_100k workload_m4_100k workload_pending_100k
+	@mkdir -p benchmarks/raw_csv
+	@rm -f benchmarks/raw_csv/results.csv benchmarks/raw_csv/m1_operations.csv benchmarks/raw_csv/m5_memory.csv benchmarks/raw_csv/machine.csv
+	@for workload in W1 W2 W3; do \
+		for size in 1k 10k 100k 1m; do \
+			case "$$size" in 1k) subs=1000 ;; 10k) subs=10000 ;; 100k) subs=100000 ;; 1m) subs=1000000 ;; esac; \
+			events=1000; \
+			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl main --input workloads/m2_fixed_$$(echo $$workload | tr A-Z a-z)_$$size.txt --csv benchmarks/raw_csv/results.csv --runs 5 --op events --timing-only --seed 42 --subscriptions $$subs --events $$events >/dev/null || exit 1; \
+		done; \
+	done
+	@for workload in W1 W2 W3; do \
+		for impl in main trie_sorted trie_stl_price stl_topic_avl alt stl; do \
+			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl $$impl --input workloads/m3_$$(echo $$workload | tr A-Z a-z)_100k.txt --csv benchmarks/raw_csv/results.csv --runs 5 --op replay --seed 42 --subscriptions 100000 --events 10000 >/dev/null || exit 1; \
+		done; \
+	done
+	@for workload in M4 PENDING; do \
+		for impl in main trie_sorted trie_stl_price stl_topic_avl alt stl; do \
+			if [ "$$workload" = PENDING ]; then input=workloads/pending_100k.txt; events=2; pending=100000; else input=workloads/m4_100k.txt; events=10000; pending=0; fi; \
+			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl $$impl --input $$input --csv benchmarks/raw_csv/results.csv --runs 5 --op events --seed 42 --subscriptions 100000 --events $$events --pending-deliveries $$pending >/dev/null || exit 1; \
+		done; \
+	done
+	python3 benchmarks/plot_metrics.py
+	python3 benchmarks/organize_results.py --validate-only
+	python3 benchmarks/organize_results.py
 
 clean:
 	rm -rf $(BUILD_DIR)
