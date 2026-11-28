@@ -45,12 +45,23 @@ showing no errors.
 
 ```
 ./build/gen_orderbook --workload W1 --n 100000 --seed 42 > w1_100k.txt
-./build/gen_alerts    --workload W2 --subs 100000 --events 10000 --seed 42 > w2.txt
+./build/gen_alerts    --workload W2 --subs 100000 --events 10000 --seed 42 --output workloads/w2_100k.txt
 ```
 
+For the recorded alert workload matrix, build the generator and create all W1, W2,
+and W3 files with:
+
+```
+cmake --build build --target generate_workloads
+```
+
+Individual CMake targets are available, such as `workload_w1_100k` and
+`workload_w3_100k`.
+
 The same options and seed always produce the same file on any machine. Record the seeds
-you used in your report. The options and their defaults are listed at the top of each
-generator's source file in `tools/`.
+you used in your report. `gen_alerts` writes to `workloads/w1_100k.txt` by default; use
+`--output` to choose another file. The options and their defaults are listed at the top
+of each generator's source file in `tools/`.
 
 ## Check correctness
 

@@ -44,9 +44,47 @@ endif()
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
 add_executable(tests ${TEST_SOURCES})
 
-# Workload generators (provided, do not change).
+# Workload generators.
 add_executable(gen_orderbook tools/gen_orderbook.cpp)
 add_executable(gen_alerts tools/gen_alerts.cpp)
+
+# Generate alert workload files on demand. The sizes and seeds match
+# benchmarks/seeds.txt; no workload data is generated during a normal build.
+set(ALERT_WORKLOAD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/workloads")
+
+function(add_alert_workload_target target_name workload subs events seed filename)
+  set(output "${ALERT_WORKLOAD_DIR}/${filename}")
+  add_custom_command(
+    OUTPUT "${output}"
+    COMMAND $<TARGET_FILE:gen_alerts>
+            --workload "${workload}"
+            --subs "${subs}"
+            --events "${events}"
+            --seed "${seed}"
+            --output "${output}"
+    DEPENDS gen_alerts
+    COMMENT "Generating ${workload} workload: ${filename}"
+    VERBATIM
+  )
+  add_custom_target(${target_name} DEPENDS "${output}")
+endfunction()
+
+add_alert_workload_target(workload_w1_1k W1 1000 10000 42 w1_1k.txt)
+add_alert_workload_target(workload_w1_10k W1 10000 10000 42 w1_10k.txt)
+add_alert_workload_target(workload_w1_100k W1 100000 10000 42 w1_100k.txt)
+add_alert_workload_target(workload_w1_1m W1 1000000 10000 42 w1_1m.txt)
+add_alert_workload_target(workload_w2_100k W2 100000 10000 42 w2_100k.txt)
+add_alert_workload_target(workload_w3_100k W3 100000 10000 42 w3_100k.txt)
+
+add_custom_target(generate_workloads)
+add_dependencies(generate_workloads
+  workload_w1_1k
+  workload_w1_10k
+  workload_w1_100k
+  workload_w1_1m
+  workload_w2_100k
+  workload_w3_100k
+)
 
 enable_testing()
 add_test(NAME unit_tests COMMAND tests)

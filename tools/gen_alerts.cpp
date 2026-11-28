@@ -1,6 +1,9 @@
-// gen_alerts - writes a Project 2 command script to standard output.
+// gen_alerts - writes a Project 2 command script to a workload file.
 //
-//   gen_alerts --workload W1|W2|W3 [--subs 100000] [--events 10000] [--seed 42]
+//   gen_alerts [--workload W1|W2|W3] [--subs 100000] [--events 10000]
+//              [--seed 42] [--output path]
+//
+// The default output is workloads/w1_100k.txt.
 //
 // The script first creates --subs subscriptions, then issues --events events.
 // Users are named u0, u1, ... with about 5 subscriptions each.
@@ -10,8 +13,9 @@
 // W2 hot topic:   half of all subscriptions are to news/world.
 // W3 price storm: almost every subscription is a price threshold on items/phones/item0,
 //                 and most events lower that item's price step by step.
-#include <cstdio>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <set>
 #include <string>
@@ -22,6 +26,7 @@
 
 int main(int argc, char** argv) {
     std::string workload = "W1";
+    std::string output_path = "workloads/w1_100k.txt";
     long long subs = 100000, events = 10000;
     unsigned long long seed = 42;
     for (int i = 1; i < argc; ++i) {
@@ -34,6 +39,7 @@ int main(int argc, char** argv) {
         else if (a == "--subs") subs = std::stoll(val());
         else if (a == "--events") events = std::stoll(val());
         else if (a == "--seed") seed = std::stoull(val());
+        else if (a == "--output") output_path = val();
         else { std::cerr << "unknown option " << a << '\n'; return 2; }
     }
     if (workload != "W1" && workload != "W2" && workload != "W3") {
@@ -141,5 +147,27 @@ int main(int argc, char** argv) {
             out += (rng.chance(0.5) ? "INBOX " : "HISTORY ") + user_name(u) + "\n";
         }
     }
-    std::fwrite(out.data(), 1, out.size(), stdout);
+    const std::filesystem::path output_file(output_path);
+    if (output_file.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(output_file.parent_path(), ec);
+        if (ec) {
+            std::cerr << "cannot create directory " << output_file.parent_path()
+                      << ": " << ec.message() << '\n';
+            return 1;
+        }
+    }
+
+    std::ofstream output(output_file, std::ios::binary);
+    if (!output) {
+        std::cerr << "cannot write workload file " << output_path << '\n';
+        return 1;
+    }
+    output.write(out.data(), static_cast<std::streamsize>(out.size()));
+    output.close();
+    if (!output) {
+        std::cerr << "failed writing workload file " << output_path << '\n';
+        return 1;
+    }
+    return 0;
 }
