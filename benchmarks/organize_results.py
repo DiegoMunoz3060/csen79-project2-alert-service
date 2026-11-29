@@ -202,9 +202,11 @@ Subscription setup is outside the timer
 (`--op events`), so timed command mix and operation count do not shift with N;
 `ns_per_op` is per timed event. Each M2 SVG includes time per event and the four
 built-in operation counters per event (comparisons, visits, allocations, moves),
-all on log-log axes. Zero counters are marked at the baseline rather than
-replaced with artificial positive values. M2 uses `main` for these three scaled
-workload families.
+all on log-log axes with labeled powers-of-ten ticks and gridlines. Each axis
+includes a decade of padding beyond the data range. Zero counters are shown as
+open markers in the baseline band rather than replaced with artificial
+positive values. The `main` time series is connected and named in each title.
+M2 uses `main` for these three scaled workload families.
 M3 uses separate 100k-subscription, 10k-event inputs for each of W1, W2, and W3.
 
 ## 100k pending-delivery case

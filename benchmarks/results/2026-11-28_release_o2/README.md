@@ -61,11 +61,11 @@ The project rubric requires your operation counts to explain your Big-O predicti
 
 ### TLDR 
 DDR update. 
+check all-results.csv (M2 raw numbers, M3 timings, M4 timings), M5_per-structure-memory.csv, and machine.csv before writing Part 5.
 
 Part 5 (Measurement): Report your M1 numbers here. Show the average and maximum comparisons or visits per command for your chosen structure and its alternative.
 
 Part 6 (Verdict): Use M1 counters to explain why your Part 4 prediction matched or missed the timing results. For example, high element moves in the sorted array explain why it is slower than your AVL tree.
-
 ## M2 scaling protocol
 
 W1, W2, and W3 each run at 1k, 10k, 100k, and 1m subscriptions. Each scale uses
@@ -74,9 +74,11 @@ Subscription setup is outside the timer
 (`--op events`), so timed command mix and operation count do not shift with N;
 `ns_per_op` is per timed event. Each M2 SVG includes time per event and the four
 built-in operation counters per event (comparisons, visits, allocations, moves),
-all on log-log axes. Zero counters are marked at the baseline rather than
-replaced with artificial positive values. M2 uses `main` for these three scaled
-workload families.
+all on log-log axes with labeled powers-of-ten ticks and gridlines. Each axis
+includes a decade of padding beyond the data range. Zero counters are shown as
+open markers in the baseline band rather than replaced with artificial
+positive values. The `main` time series is connected and named in each title.
+M2 uses `main` for these three scaled workload families.
 M3 uses separate 100k-subscription, 10k-event inputs for each of W1, W2, and W3.
 
 ## 100k pending-delivery case
