@@ -34,3 +34,29 @@ TEST_CASE("Topic store implementations match prefixes and report memory estimate
     SUBCASE("hand-built trie") { check_topic_store<team::TrieTopicStore<>>(); }
     SUBCASE("STL topic store") { check_topic_store<team::StlTopicStore<>>(); }
 }
+
+TEST_CASE("Trie topic store rejects duplicate IDs and supports replacement") {
+    team::TrieTopicStore<> store;
+    store.add_subscription("news", 1);
+    CHECK_THROWS_AS(store.add_subscription("news/sports", 1), std::invalid_argument);
+    CHECK(store.subscriber_count() == 1);
+    CHECK(store.remove_subscription("news", 1));
+    CHECK_FALSE(store.remove_subscription("news", 1));
+    store.add_subscription("news/sports", 1);
+    std::vector<std::uint64_t> found;
+    store.visit_matches("news/sports/tennis", [&](std::size_t, std::uint64_t id) { found.push_back(id); });
+    CHECK(found == std::vector<std::uint64_t>{1});
+}
+
+TEST_CASE("Public trie insertion appends each supplied subscriber") {
+    customTrie::trie<int> trie;
+    int subscriber = 7;
+    auto node = trie.ensureTopic("news");
+    trie.addSubscription(node, subscriber);
+    trie.addSubscription(node, subscriber);
+    customTrie::vector<int*> found;
+    trie.visitMatches("news", found);
+    REQUIRE(found.size() == 2);
+    CHECK(found[0] == &subscriber);
+    CHECK(found[1] == &subscriber);
+}

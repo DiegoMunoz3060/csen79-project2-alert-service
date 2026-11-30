@@ -11,7 +11,7 @@ These four class templates live in the `customTrie` namespace. Add the project's
 | `trie()` | Creates an empty trie containing a root node. |
 | `findTopic(path, node)` | Finds an exact path. On success, writes its node ID to `node` and returns `true`; otherwise returns `false`. Invalid paths return `false`. |
 | `ensureTopic(path)` | Creates missing nodes and returns the final node ID. The caller must provide a non-null, non-empty path with no leading, trailing, or consecutive `/` characters; this function does not validate input. |
-| `addSubscription(node, subscriber)` | Adds the subscriber object's address to the node. The same address is not added twice. `node` must be a valid ID. |
+| `addSubscription(node, subscriber)` | Appends the subscriber object's address to the node without checking for duplicates. `node` must be a valid ID; the caller must ensure the address is not already registered at that node. |
 | `removeSubscription(node, subscriber)` | Removes a subscription by object address. Returns `true` if found, or `false` if the node ID is invalid or the address is absent. |
 | `visitMatches(path, subscribers)` | Appends pointers from each existing path prefix to the supplied `customTrie::vector<T*>`. Invalid paths append nothing. If a later segment is missing, earlier matches remain in the result. |
 
@@ -114,3 +114,5 @@ values.pop_back();     // size() == 1
 ```
 
 Growing storage invalidates pointers and references to existing elements. This implementation allocates with `new T[capacity]`, so `T` must support default construction and copy assignment. `pop_back()` and `clear()` only change the logical size; removed elements are not destroyed immediately. Storage is released when replaced or destroyed.
+
+The service adapter creates a fresh stable handle for each subscription and rejects duplicate active subscription IDs before calling `addSubscription`.

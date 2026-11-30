@@ -1,0 +1,47 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\src}[2]{\href{../benchmarks/results/2026-11-28_release_o2/#1}{#2}}
+\begin{document}
+\begin{center}{\large\bfseries DDR 1: Hierarchical Topic Store}\end{center}
+\textbf{Choice:} hand-built segment trie; \textbf{comparison:} STL full-topic hash map (\texttt{StlTopicStore}).
+
+\textbf{1. Requirement.} A publication must reach subscribers to its exact topic and each parent, but not unrelated paths. A user receives the event once; the most specific matching subscription determines delivery. Unsubscribing must not scan every subscriber of a topic. The trie traverses segments and returns candidates; deduplication and delivery are handled by the service. The current trie's removal scans a node's subscriber vector, so it \emph{does not meet} the no-scan unsubscribe requirement for a crowded node.
+
+\textbf{2. Operations and frequency.} The benchmark initializes 100,000 subscriptions and runs 10,000 events. W1 uses a Zipf topic distribution; W2 makes half of subscribers follow a hot topic; W3 concentrates price subscriptions on one item. Generator event proportions for W1/W2 are approximately 70\% PUB, 15\% PRICE, 10\% TICK, 3\% UNSUB and 2\% INBOX/HISTORY; W3 has approximately 85\% PRICE, 10\% TICK, 3\% UNSUB and 2\% INBOX/HISTORY. These are event proportions, not counts of individual trie operations.
+
+\textbf{3. Candidates and complexity.} Let $L$ be path bytes, $d$ path depth, $a$ candidates emitted, $b$ subscribers at a target node, and $N$ all subscriptions. The current trie uses child hash tables and non-owning subscriber pointers. Expected costs assume well-distributed hashes; collision cases can be worse.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+Operation & Trie & Full-topic hash map & Flat subscriber list \\\midrule
+Find / create topic & $O(L+d)$ expected & $O(L)$ expected & $O(NL)$ scan \\
+Add subscription & $O(L+d)$ amortized expected & $O(L)$ amortized expected & $O(1)$ amortized append \\
+Remove subscription & $O(L+d+b)$ including path lookup & $O(L)$ expected with position index & $O(NL)$ scan \\
+Match prefixes & $O(L+d+a)$ & $O(\sum_{i=1}^d L_i+a)$ expected & $O(NL+a)$ \\\bottomrule
+\end{tabularx}
+\end{center}
+$L_i$ is the byte length of prefix $i$. Removal costs describe lookup plus removal; the current trie adapter holds a node ID and can skip the path lookup. The service adapter creates a fresh stable handle, rejects a duplicate active ID, and appends that handle without scanning the bucket. The public trie method appends without checking for duplicates; its caller must ensure the address is unique at that node. The map uses a subscription-position index and swap-and-pop. All methods require valid lifetime management and output work.
+
+\textbf{4. Prediction and estimation.} At $N=100{,}000$, consider a depth-three topic with five bytes per segment and all prefixes present. The trie hashes $15$ segment bytes, while the full-topic map hashes $5+11+17=33$ prefix bytes, giving an estimated map/trie hashing-work ratio of $2.2$. With 100 returned candidates, a simplified model that assigns equal cost to each hashed byte and candidate estimates a ratio of $(33+100)/(15+100)\approx1.16$. A flat list may inspect all 100,000 subscriptions per publication. These are analytical estimates, not wall-clock predictions; collisions, allocation, path depth and candidate count change the result.
+
+\textbf{5. Measurements.} On Apple M2, Darwin arm64, Release \texttt{-O2}, counters on, seed 42/43, input parsed before timing, quiet mode, median of five runs after warm-up. M3 replays 100,000 subscriptions plus 10,000 events with AVL fixed. Timings are for the entire service and were collected before the adapter optimization; they do not measure the current implementation.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+& W1 & W2 & W3 \\\midrule
+M3 trie replay (ms) & 658.678 & 2673.470 & 104.569 \\
+M3 STL replay (ms) & 623.121 & 2538.800 & 100.193 \\
+M5 trie bytes / topic subscription & 78.39 & 78.67 & 84.07 \\
+M5 STL bytes / topic subscription & 53.86 & 54.15 & 56.25 \\\bottomrule
+\end{tabular}
+\end{center}
+M5 includes estimated structure storage, excludes allocator metadata, and divides by topic subscriptions rather than nodes. M2 event-only time for \texttt{main}, at 1k / 10k / 100k / 1m subscriptions respectively, was W1: 0.295 / 3.231 / 70.090 / 1147.120; W2: 1.200 / 18.072 / 298.814 / 6178.470; W3: 0.154 / 1.537 / 34.039 / 409.256 microseconds per event. The event phase is 1,000 commands with setup untimed; these are service-level numbers.
+
+M1 W1 PUB reports trie adapter comparisons avg/max 0/0 and visits 1/1; the STL adapter reports comparisons and visits 2.976/3. Trie internal probes are not counted, so these counters cannot compare actual work. M4 event-only medians were 3.974 ms for trie and 2.350 ms for STL. The targeted workload includes a crowded topic, but the timed service phase does not isolate collision or path-traversal worst cases. \src{all-results.csv}{Raw results}, \src{M1_all-command-operation-counts.csv}{M1}, \src{M5_per-structure-memory.csv}{M5}, \src{M2_w1_scaling.svg}{M2 W1}, \src{M2_w2_scaling.svg}{W2}, \src{M2_w3_scaling.svg}{W3}, \src{M3_single-swap-comparisons.svg}{M3 plot}, \src{README.md}{method and seeds}.
+
+\textbf{6. Verdict and gaps.} The earlier STL topic configuration was 4--5\% faster in the pre-optimization whole-service replay and used less estimated memory. A separate local topic-store experiment on Windows found W1/W2 insertion medians of 35.81/45.98 ms before the change and 10.60/11.36 ms for the fast-handle variant; these measurements exclude the rest of the service and are not comparable to the Apple M2 replay. The current trie removal scans a subscriber bucket and therefore requires a design change to meet the no-scan unsubscribe requirement.
+\end{document}

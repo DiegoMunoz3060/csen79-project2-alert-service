@@ -1,0 +1,510 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{siunitx}
+\usepackage{xcolor}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+
+\setlist[itemize]{
+    leftmargin=*,
+    itemsep=2pt,
+    topsep=3pt
+}
+
+\setlist[enumerate]{
+    leftmargin=*,
+    itemsep=2pt,
+    topsep=3pt
+}
+
+\newcommand{\benchlink}[2]{%
+    \href{../benchmarks/results/2026-11-28_release_o2/#1}{%
+        \textcolor{blue!60!black}{#2}}%
+}
+
+\begin{document}
+
+{\LARGE\bfseries Design Decision Record 1}
+
+\vspace{4pt}
+
+{\Large Topic Trie}
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+    \textbf{Component} &
+    \texttt{include/team/trie.h},
+    \texttt{include/team/trie.cpp} \\
+
+    \textbf{Adapter} &
+    \texttt{include/team/trie\_topic\_store.h} \\
+
+    \textbf{Decision} &
+    Segment-based trie with hash-table children \\
+
+    \textbf{Alternative} &
+    Flat subscription list (conceptual) \\
+
+    \textbf{STL Baseline} &
+    Full-topic map \\
+
+    \textbf{Status} &
+    Implemented and benchmarked
+\end{tabularx}
+
+\subsection*{1. Requirements}
+
+\subsubsection*{Functional Requirements}
+
+The alert service must support hierarchical topic subscriptions
+and retrieve subscribers associated with every existing prefix
+of a published topic.
+
+For example, publishing \texttt{news/sports/soccer} matches
+
+\begin{itemize}
+    \item \texttt{news}
+    \item \texttt{news/sports}
+    \item \texttt{news/sports/soccer}
+\end{itemize}
+
+but not \texttt{news/sport}. If traversal encounters a missing
+segment, subscribers collected from earlier prefixes remain valid.
+User deduplication and notification delivery are handled by
+the service layer.
+
+\subsubsection*{Representation and Invariants}
+
+Each trie node contains:
+
+\begin{itemize}
+    \item A \texttt{hashtable<size\_t>} mapping path segments
+    to child node IDs.
+    \item A vector of non-owning subscriber pointers.
+\end{itemize}
+
+Nodes are individually allocated and stored in a growable
+array of pointers. The root has ID 0, and node IDs remain stable
+during array resizing.
+
+\subsubsection*{Core Operations}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+    \toprule
+    \textbf{Operation} & \textbf{Description} \\
+    \midrule
+    \texttt{findTopic} &
+    Locate an exact topic path. \\
+
+    \texttt{ensureTopic} &
+    Create missing nodes along a valid path. \\
+
+    \texttt{visitMatches} &
+    Collect subscribers from existing prefixes in
+    shallow-to-deep order. \\
+
+    \texttt{addSubscription} &
+    Append the subscriber pointer; the caller ensures the
+    address is not already registered at that node. \\
+
+    Subscription removal &
+    Locate and remove a subscriber using swap-and-pop. \\
+    \bottomrule
+\end{tabularx}
+
+\subsubsection*{Invariants}
+
+\begin{itemize}
+    \item Nodes and edges are retained after subscription removal.
+    \item Subscriber pointers are non-owning and must remain valid.
+    \item Subscriber order is not preserved during removal.
+    \item Matching does not deduplicate subscribers across prefixes.
+    \item \texttt{findTopic} and \texttt{visitMatches} reject
+    null, empty, leading-slash, trailing-slash, and consecutive-slash paths.
+    \item \texttt{ensureTopic} requires a previously validated path.
+\end{itemize}
+
+\subsection*{2. Workload Analysis}
+
+The shared workload generator produces 100,000 initial
+subscriptions followed by 10,000 events.
+
+\begin{tabularx}{\textwidth}{@{}p{0.15\textwidth} X X@{}}
+    \toprule
+    \textbf{Workload} & \textbf{Subscription Distribution} &
+    \textbf{Topic Index Stress Profile} \\
+    \midrule
+    W1: Realistic & Approximately 15\% price subscriptions;
+    the remainder are topic subscriptions. &
+    Mixed topic publications and subscription updates. \\
+    W2: Hot Topic & 50\% of subscriptions target
+    \texttt{news/world}. & Large candidate sets from hot prefixes. \\
+    W3: Price Storm & Approximately 95\% price subscriptions
+    on one item. & Relatively light topic-index load. \\
+    M4: Targeted & Targeted adversarial workload. &
+    Topic path and collision behavior have not been isolated. \\
+    \bottomrule
+\end{tabularx}
+
+\subsubsection*{Operation Frequencies}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Event} & \textbf{W1/W2} & \textbf{W3} \\
+    \midrule
+    \texttt{PUB} & 70\% & 0\% \\
+    \texttt{PRICE} & 15\% & 85\% \\
+    \texttt{TICK} & 10\% & 10\% \\
+    \texttt{UNSUB} & 3\% & 3\% \\
+    \texttt{INBOX/HISTORY} & 2\% & 2\% \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+These proportions describe generated events rather than
+internal topic-index operations.
+The topic depth and fan-out distributions have not been quantified.
+
+\subsection*{3. Design and Trade-offs}
+
+\subsubsection*{Candidate Structures}
+
+\begin{tabularx}{\textwidth}{
+    @{}p{0.22\textwidth} X X@{}
+}
+    \toprule
+    \textbf{Structure} &
+    \textbf{Advantages} &
+    \textbf{Disadvantages} \\
+    \midrule
+
+    Flat list &
+    Simple implementation; low structural overhead. &
+    Scans subscriptions during every publication. \\
+
+    Full-topic map &
+    Direct exact-topic lookup. &
+    Requires constructing and looking up individual prefixes. \\
+
+    Hash-based trie &
+    Shares common prefixes and traverses only the published path. &
+    Per-node allocation and hash-table overhead. \\
+
+    \bottomrule
+\end{tabularx}
+
+The trie was selected because hierarchical prefix matching
+is a fundamental service operation. However, highly subscribed
+prefixes may still generate large candidate sets.
+
+\subsubsection*{Complexity Analysis}
+
+Let
+
+\begin{itemize}
+    \item $L$: path length in bytes;
+    \item $d$: number of path segments;
+    \item $a$: number of subscriber pointers returned;
+    \item $b$: number of subscribers at the target node.
+\end{itemize}
+
+\begin{tabularx}{\textwidth}{@{}X l@{}}
+    \toprule
+    \textbf{Operation} & \textbf{Expected Complexity} \\
+    \midrule
+
+    Exact topic lookup &
+    $O(L+d)$ \\
+
+    Topic creation &
+    $O(L+d)$ amortized \\
+
+    Prefix matching &
+    $O(L+d+a)$ \\
+
+    Adapter insertion at known node &
+    $O(1)$ amortized \\
+
+    Subscription removal at known node &
+    $O(b)$ \\
+
+    \bottomrule
+\end{tabularx}
+
+These bounds assume well-distributed hashes. Collisions may
+increase traversal costs. The service adapter creates a fresh stable handle, rejects duplicate active IDs, and appends without a bucket scan. The public trie insertion method also appends in amortized $O(1)$; callers are responsible for avoiding duplicate addresses.
+
+Storage is proportional to the number of nodes, stored segment
+bytes, hash-table bucket capacity, and subscriber pointers,
+including retained empty nodes.
+
+\subsubsection*{Design Rationale}
+
+The trie shares common path prefixes and avoids reconstructing
+full prefix strings during lookup. This benefit trades off against
+per-node hash tables, allocations, and indirect memory accesses.
+
+\subsection*{4. Quantitative Predictions}
+
+\subsubsection*{Prefix Hashing Cost}
+
+The following analytical model estimates the relative hashing
+cost of the trie and full-topic hash map.
+
+For a valid path of depth $d$ with equal segment length $q$,
+consider a complete traversal in which every prefix exists.
+The trie hashes individual segments, whereas a full-topic hash
+map that independently hashes each prefix processes approximately
+
+\[
+\begin{aligned}
+    H_{\text{trie}} &= qd,\\
+    H_{\text{map}} &= \sum_{i=1}^{d}[iq+(i-1)]\\
+    &= \dfrac{qd(d+1)+d(d-1)}{2}.
+\end{aligned}
+\]
+
+The model assumes one hash per lookup and excludes collisions,
+rehashing, string construction, and memory-access overhead.
+For example, with $q=5$ and $d=3$, the trie hashes 15 bytes
+and the full-prefix approach hashes 33 bytes.
+
+\subsubsection*{Expected Workload Sensitivity}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+    \toprule
+    \textbf{Workload} & \textbf{Analytical Expectation} \\
+    \midrule
+    W1 & Prefix traversal costs matter, but candidate processing
+    may dominate publication time. \\
+    W2 & Large subscriber buckets may dominate the cost of
+    matching regardless of the topic index. \\
+    W3 & Price-index processing limits the usefulness of
+    whole-service timing for topic-index comparison. \\
+    M4 & Collision and path-depth sensitivity require
+    dedicated topic-index measurements. \\
+    \bottomrule
+\end{tabularx}
+
+The model predicts relative hashing costs rather than
+wall-clock execution times.
+
+\subsection*{5. Benchmark Evaluation}
+
+\subsubsection*{Experimental Setup}
+
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Configuration} \\
+    \midrule
+    Date & November 28, 2026 \\
+    Platform & Apple M2, arm64, Darwin 27.2.0 \\
+    Build & C++17 Release, \texttt{-O2 -Wall -Wextra} \\
+    Instrumentation & Counters enabled; sanitizers disabled \\
+    Random seeds & 42 (subscriptions), 43 (events) \\
+    Timing & Median of five runs after one discarded warm-up \\
+    Input parsing & Excluded from timing \\
+    Controlled structure & Price AVL held constant \\
+    \bottomrule
+\end{tabularx}
+
+\textit{Reference:}
+\benchlink{README.md}{Benchmark configuration and methodology}.
+
+\subsubsection*{M1. Operation Counts}
+
+The following adapter-level counters were recorded for
+\texttt{PUB} operations under workload W1.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Average} & \textbf{Maximum} \\
+    \midrule
+    Comparisons & 0 & 0 \\
+    Visits      & 1 & 1 \\
+    Candidates  & 627.886 & 10,018 \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+The counters measure adapter operations rather than internal
+trie traversal or hash-table probes.
+
+\textit{Reference:}
+\benchlink{M1_all-command-operation-counts.csv}{Operation counts}.
+
+\subsubsection*{M2. Runtime Scaling}
+
+The \texttt{main} configuration was evaluated on 1,000 events
+after untimed subscription setup. Results represent whole-service
+execution time in \unit{\micro\second} per event.
+
+\begin{center}
+\begin{tabular}{
+    @{}r
+    S[table-format=4.3]
+    S[table-format=4.3]
+    S[table-format=3.3]@{}
+}
+    \toprule
+    \textbf{Subscriptions} &
+    {\textbf{W1}} &
+    {\textbf{W2}} &
+    {\textbf{W3}} \\
+    \midrule
+    1,000     & 0.295    & 1.200    & 0.154   \\
+    10,000    & 3.231    & 18.072   & 1.537   \\
+    100,000   & 70.090   & 298.814  & 34.039  \\
+    1,000,000 & 1147.120 & 6178.470 & 409.256 \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\textit{References:}
+\benchlink{all-results.csv}{Raw results};
+scaling plots:
+\benchlink{M2_w1_scaling.svg}{W1},
+\benchlink{M2_w2_scaling.svg}{W2},
+\benchlink{M2_w3_scaling.svg}{W3}.
+
+\subsubsection*{M3. Alternative Comparison}
+
+Complete replay times for 100,000 subscriptions and
+10,000 events, with the AVL configuration held constant.
+
+All execution times are in \unit{\milli\second}. These measurements predate the adapter insertion optimization and do not measure the current implementation.
+
+\begin{center}
+\begin{tabular}{
+    @{}l
+    S[table-format=4.3]
+    S[table-format=4.3]
+    S[table-format=1.3]@{}
+}
+    \toprule
+    \textbf{Workload} &
+    {\textbf{Trie}} &
+    {\textbf{STL}} &
+    {\textbf{STL / Trie}} \\
+    \midrule
+    W1 & 658.678  & 623.121  & 0.946 \\
+    W2 & 2673.470 & 2538.800 & 0.950 \\
+    W3 & 104.569  & 100.193  & 0.958 \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+In the pre-optimization benchmark, the STL configuration reduced total replay time by
+approximately 4.2--5.4\%. Note that W3 primarily exercises
+price-threshold operations.
+
+\textit{Reference:}
+\benchlink{M3_single-swap-comparisons.svg}{Single-swap comparison}.
+
+\subsubsection*{M4. Targeted Workload}
+
+With subscription setup excluded:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+    \toprule
+    \textbf{Configuration} & \textbf{Execution Time} \\
+    \midrule
+    Trie & \qty{3.974}{\milli\second} \\
+    STL  & \qty{2.350}{\milli\second} \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+The STL configuration performed better on this workload,
+although the measurement does not isolate worst-case
+trie traversal or collision behavior.
+
+\subsubsection*{M5. Memory Usage}
+
+Estimated topic-store bytes per stored topic subscription:
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Workload} & \textbf{Trie} & \textbf{STL} \\
+    \midrule
+    W1 & 78.39 & 53.86 \\
+    W2 & 78.67 & 54.15 \\
+    W3 & 84.07 & 56.25 \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+Estimates exclude allocator metadata. The denominator is
+the reported topic subscription count, not the number
+of trie nodes.
+
+\textit{Reference:}
+\benchlink{M5_per-structure-memory.csv}{Memory measurements}.
+
+\subsection*{6. Verdict and Limitations}
+
+\subsubsection*{Prediction versus Measurement}
+
+The analytical model predicts lower string-hashing costs for
+the trie on deeper paths. However, the available benchmarks
+measure whole-service execution rather than hashing costs alone,
+so they cannot directly validate this prediction.
+
+\subsubsection*{Design Verdict}
+
+The hash-based trie provides explicit hierarchical topic
+representation and efficient expected prefix traversal.
+In the pre-optimization benchmark, the STL configuration achieved both
+lower execution times and lower estimated memory usage.
+
+\begin{itemize}
+    \item \textbf{Runtime:} STL reduced complete replay time
+    by approximately 4.2--5.4\%.
+
+    \item \textbf{Memory:} The trie required approximately
+    45--50\% more estimated storage per topic subscription.
+\end{itemize}
+
+These results measure whole-service behavior and therefore
+do not establish the relative performance of internal
+topic traversal alone.
+
+\subsubsection*{Possible Performance Bottlenecks}
+
+\begin{itemize}
+    \item Per-node hash-table overhead, especially at low fan-out.
+    \item Reduced cache locality from individually allocated nodes
+    and indirect child-node accesses.
+    \item Subscriber collection, deduplication, and notification
+    processing masking differences in traversal cost.
+\end{itemize}
+
+% \subsubsection*{Remaining Work}
+
+% \begin{itemize}
+%     \item Instrument internal trie visits and hash-table probes.
+%     \item Isolate topic-store operations from notification delivery
+%     and subscriber fan-out.
+%     \item Measure path depth, node fan-out, and collision behavior.
+%     \item Evaluate memory overhead and targeted worst-case workloads.
+% \end{itemize}
+
+\end{document}

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <deque>
 #include <string>
+#include <stdexcept>
 #include <unordered_map>
 
 #include "kit/counters.h"
@@ -23,6 +24,9 @@ public:
 
     void add_subscription(const std::string& topic, const SubId& sub_id) {
         KIT_COUNT(stats_, visits);
+        if (by_sub_id_.find(sub_id) != by_sub_id_.end()) {
+            throw std::invalid_argument("duplicate active subscription ID");
+        }
         std::size_t node_id = trie_.ensureTopic(topic.c_str());
         std::size_t depth = count_segments(topic);
         handles_.push_back(SubHandle{sub_id, depth, node_id});

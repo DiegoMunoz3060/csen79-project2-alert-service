@@ -98,16 +98,10 @@ namespace customTrie {
         }
     }
 
-    // Adds a subscriber to a node unless the same object is already present.
+    // The caller must ensure this subscriber is not already registered here.
     template <typename T>
     void trie<T>::addSubscription(size_t id, T& subscriber) {
-        vector<T*>& subscribers = nodes_[id]->subscribers;
-        for (size_t i = 0; i < subscribers.size(); ++i) {
-            if (subscribers[i] == &subscriber) {
-                return;
-            }
-        }
-        subscribers.push_back(&subscriber);
+        nodes_[id]->subscribers.push_back(&subscriber);
     }
 
     // Removes a subscriber from a node and returns whether it was found.
