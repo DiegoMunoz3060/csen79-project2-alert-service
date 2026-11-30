@@ -93,5 +93,36 @@ TEST_CASE("Trie removal reports crowded-bucket scan cost") {
     custom.reset_stats();
     CHECK(custom.remove_subscription("news/crowd", 1000));
     CHECK(custom.stats().visits >= 1000);
-    CHECK(custom.stats().moves >= 1);
+    CHECK(custom.stats().moves == 0);
+
+    custom.reset_stats();
+    CHECK(custom.remove_subscription("news/crowd", 1));
+    CHECK(custom.stats().visits == 2);
+    CHECK(custom.stats().moves == 1);
+}
+
+TEST_CASE("Trie SUB and PUB counters include path and subscriber traversal") {
+    team::TrieTopicStore<> custom;
+    custom.add_subscription("news", 1);
+    custom.add_subscription("news/crowd", 2);
+    custom.add_subscription("news/crowd", 3);
+
+    custom.reset_stats();
+    custom.add_subscription("news/crowd", 4);
+    const kit::Counters sub_stats = custom.stats();
+    CHECK(sub_stats.comparisons > 0);
+    CHECK(sub_stats.visits > 1);
+    CHECK(sub_stats.extra.at("segment_lookups") == 2);
+
+    custom.reset_stats();
+    std::size_t matched = 0;
+    custom.visit_matches("news/crowd/world", [&](std::size_t, std::uint64_t) {
+        ++matched;
+    });
+    const kit::Counters pub_stats = custom.stats();
+    CHECK(matched == 4);
+    CHECK(pub_stats.visits >= 7);
+    CHECK(pub_stats.extra.at("segment_lookups") == 3);
+    CHECK(pub_stats.extra.at("subscriber_slots") == 4);
+    CHECK(pub_stats.extra.at("candidates") == 4);
 }

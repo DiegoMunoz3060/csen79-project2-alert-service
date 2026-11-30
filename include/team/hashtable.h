@@ -2,6 +2,7 @@
 #define CUSTOM_TRIE_HASHTABLE_H
 
 #include <cstddef>
+#include "kit/counters.h"
 #include "list.h"
 #include "vector.h"
 
@@ -19,8 +20,10 @@ using std::size_t;
             hashtable(const hashtable&) = delete;
             hashtable& operator=(const hashtable&) = delete;
             
-            bool find(const char* key, size_t len, T& value) const;
-            void insert(const char* key, size_t len, const T& value);
+            bool find(const char* key, size_t len, T& value,
+                      kit::Counters* stats = nullptr) const;
+            void insert(const char* key, size_t len, const T& value,
+                        kit::Counters* stats = nullptr);
             size_t size() const;
             size_t memory_bytes_estimate() const;
 

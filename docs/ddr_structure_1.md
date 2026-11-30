@@ -28,4 +28,18 @@ Let `L` be the path length in bytes, `d` its segment count, `a` the number of su
 
 ## Evaluation
 
-The structure suits prefix queries and shared topic paths, but its allocation overhead and hot-prefix candidate scans require measurement. Benchmark fixed-seed workloads with varied depth, fan-out, and subscriber counts; compare lookup and publication time, candidate counts, and memory with a full-topic map or flat scan. No benchmark results are claimed here. The adapter counts visits and candidates, but the underlying trie and hash table do not currently expose per-probe or per-node counters.
+The structure suits prefix queries and shared topic paths, but its allocation overhead and hot-prefix candidate scans require measurement. Benchmark fixed-seed workloads with varied depth, fan-out, and subscriber counts; compare lookup and publication time, candidate counts, and memory with a full-topic map or flat scan.
+
+The topic counters record each trie node/path transition and each subscriber slot
+examined. `segment_lookups` counts child-index lookup calls, while `comparisons`
+and `visits` count entries examined in a child-index bucket; the unordered-map
+child-index variant counts entries exposed by its bucket iteration during
+lookup, while `child_index_inserts` records insert calls without claiming
+visibility into the standard library's internal insert probes. `candidates` counts
+subscriber references returned by prefix matching. Trie removal also counts
+subscriber slots scanned and reports a move only when the last pointer replaces
+the removed pointer. The adapter's `subscription_id_lookups` records its
+constant number of active-ID map lookups; it is not an STL hash-probe count.
+These counters expose the work that scales with path depth, hash collisions,
+and topic fan-out; standard-library allocator internals and hash-function byte
+operations are not included.

@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="740">
+<rect width="100%" height="100%" fill="white"/>
+<text x="950.0" y="38" text-anchor="middle" font-family="sans-serif" font-size="23">M2 W1 - main scaling with trie counters (log-log)</text>
+<text x="355" y="145" text-anchor="middle" font-family="sans-serif" font-size="14">Median timed-event latency</text>
+<text x="955" y="145" text-anchor="middle" font-family="sans-serif" font-size="14">Built-in operations per event</text>
+<text x="1555" y="145" text-anchor="middle" font-family="sans-serif" font-size="14">Trie path/fan-out work per event</text>
+<rect x="120" y="185" width="470" height="420" fill="white"/>
+<line x1="120" y1="605.0" x2="590" y2="605.0" stroke="#d9d9d9"/>
+<text x="111" y="609.0" text-anchor="end" font-family="sans-serif" font-size="10">10</text>
+<line x1="120" y1="545.0" x2="590" y2="545.0" stroke="#d9d9d9"/>
+<text x="111" y="549.0" text-anchor="end" font-family="sans-serif" font-size="10">100</text>
+<line x1="120" y1="485.0" x2="590" y2="485.0" stroke="#d9d9d9"/>
+<text x="111" y="489.0" text-anchor="end" font-family="sans-serif" font-size="10">1k</text>
+<line x1="120" y1="425.0" x2="590" y2="425.0" stroke="#d9d9d9"/>
+<text x="111" y="429.0" text-anchor="end" font-family="sans-serif" font-size="10">10k</text>
+<line x1="120" y1="365.0" x2="590" y2="365.0" stroke="#d9d9d9"/>
+<text x="111" y="369.0" text-anchor="end" font-family="sans-serif" font-size="10">100k</text>
+<line x1="120" y1="305.0" x2="590" y2="305.0" stroke="#d9d9d9"/>
+<text x="111" y="309.0" text-anchor="end" font-family="sans-serif" font-size="10">1M</text>
+<line x1="120" y1="245.0" x2="590" y2="245.0" stroke="#d9d9d9"/>
+<text x="111" y="249.0" text-anchor="end" font-family="sans-serif" font-size="10">10M</text>
+<line x1="120" y1="185.0" x2="590" y2="185.0" stroke="#d9d9d9"/>
+<text x="111" y="189.0" text-anchor="end" font-family="sans-serif" font-size="10">100M</text>
+<line x1="120.0" y1="185" x2="120.0" y2="605" stroke="#e6e6e6"/>
+<text x="120.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">100</text>
+<line x1="214.0" y1="185" x2="214.0" y2="605" stroke="#e6e6e6"/>
+<text x="214.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">1k</text>
+<line x1="308.0" y1="185" x2="308.0" y2="605" stroke="#e6e6e6"/>
+<text x="308.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">10k</text>
+<line x1="402.0" y1="185" x2="402.0" y2="605" stroke="#e6e6e6"/>
+<text x="402.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">100k</text>
+<line x1="496.0" y1="185" x2="496.0" y2="605" stroke="#e6e6e6"/>
+<text x="496.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">1M</text>
+<line x1="590.0" y1="185" x2="590.0" y2="605" stroke="#e6e6e6"/>
+<text x="590.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">10M</text>
+<rect x="120" y="185" width="470" height="420" fill="none" stroke="#444"/>
+<text x="355.0" y="647" text-anchor="middle" font-family="sans-serif" font-size="11">Subscriptions (N)</text>
+<text x="68" y="395.0" text-anchor="middle" transform="rotate(-90 68 395.0)" font-family="sans-serif" font-size="11">ns/op</text>
+<polyline points="214.0,508.4 308.0,447.3 402.0,373.2 496.0,300.0" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="214.0" cy="508.4" r="4" fill="#1f77b4"/>
+<circle cx="308.0" cy="447.3" r="4" fill="#1f77b4"/>
+<circle cx="402.0" cy="373.2" r="4" fill="#1f77b4"/>
+<circle cx="496.0" cy="300.0" r="4" fill="#1f77b4"/>
+<rect x="720" y="185" width="470" height="420" fill="white"/>
+<line x1="720" y1="605.0" x2="1190" y2="605.0" stroke="#d9d9d9"/>
+<text x="711" y="609.0" text-anchor="end" font-family="sans-serif" font-size="10">1e-4</text>
+<line x1="720" y1="563.0" x2="1190" y2="563.0" stroke="#d9d9d9"/>
+<text x="711" y="567.0" text-anchor="end" font-family="sans-serif" font-size="10">1e-3</text>
+<line x1="720" y1="521.0" x2="1190" y2="521.0" stroke="#d9d9d9"/>
+<text x="711" y="525.0" text-anchor="end" font-family="sans-serif" font-size="10">1e-2</text>
+<line x1="720" y1="479.0" x2="1190" y2="479.0" stroke="#d9d9d9"/>
+<text x="711" y="483.0" text-anchor="end" font-family="sans-serif" font-size="10">1e-1</text>
+<line x1="720" y1="437.0" x2="1190" y2="437.0" stroke="#d9d9d9"/>
+<text x="711" y="441.0" text-anchor="end" font-family="sans-serif" font-size="10">1</text>
+<line x1="720" y1="395.0" x2="1190" y2="395.0" stroke="#d9d9d9"/>
+<text x="711" y="399.0" text-anchor="end" font-family="sans-serif" font-size="10">10</text>
+<line x1="720" y1="353.0" x2="1190" y2="353.0" stroke="#d9d9d9"/>
+<text x="711" y="357.0" text-anchor="end" font-family="sans-serif" font-size="10">100</text>
+<line x1="720" y1="311.0" x2="1190" y2="311.0" stroke="#d9d9d9"/>
+<text x="711" y="315.0" text-anchor="end" font-family="sans-serif" font-size="10">1k</text>
+<line x1="720" y1="269.0" x2="1190" y2="269.0" stroke="#d9d9d9"/>
+<text x="711" y="273.0" text-anchor="end" font-family="sans-serif" font-size="10">10k</text>
+<line x1="720" y1="227.0" x2="1190" y2="227.0" stroke="#d9d9d9"/>
+<text x="711" y="231.0" text-anchor="end" font-family="sans-serif" font-size="10">100k</text>
+<line x1="720" y1="185.0" x2="1190" y2="185.0" stroke="#d9d9d9"/>
+<text x="711" y="189.0" text-anchor="end" font-family="sans-serif" font-size="10">1M</text>
+<line x1="720.0" y1="185" x2="720.0" y2="605" stroke="#e6e6e6"/>
+<text x="720.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">100</text>
+<line x1="814.0" y1="185" x2="814.0" y2="605" stroke="#e6e6e6"/>
+<text x="814.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">1k</text>
+<line x1="908.0" y1="185" x2="908.0" y2="605" stroke="#e6e6e6"/>
+<text x="908.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">10k</text>
+<line x1="1002.0" y1="185" x2="1002.0" y2="605" stroke="#e6e6e6"/>
+<text x="1002.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">100k</text>
+<line x1="1096.0" y1="185" x2="1096.0" y2="605" stroke="#e6e6e6"/>
+<text x="1096.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">1M</text>
+<line x1="1190.0" y1="185" x2="1190.0" y2="605" stroke="#e6e6e6"/>
+<text x="1190.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">10M</text>
+<rect x="720" y="185" width="470" height="420" fill="none" stroke="#444"/>
+<text x="955.0" y="647" text-anchor="middle" font-family="sans-serif" font-size="11">Subscriptions (N)</text>
+<text x="668" y="395.0" text-anchor="middle" transform="rotate(-90 668 395.0)" font-family="sans-serif" font-size="11">operations/event</text>
+<polyline points="814.0,416.3 908.0,395.8 1002.0,359.5 1096.0,318.0" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="814.0" cy="416.3" r="4" fill="#1f77b4"/>
+<circle cx="908.0" cy="395.8" r="4" fill="#1f77b4"/>
+<circle cx="1002.0" cy="359.5" r="4" fill="#1f77b4"/>
+<circle cx="1096.0" cy="318.0" r="4" fill="#1f77b4"/>
+<polyline points="814.0,394.1 908.0,362.3 1002.0,322.3 1096.0,280.2" fill="none" stroke="#ff7f0e" stroke-width="2"/>
+<circle cx="814.0" cy="394.1" r="4" fill="#ff7f0e"/>
+<circle cx="908.0" cy="362.3" r="4" fill="#ff7f0e"/>
+<circle cx="1002.0" cy="322.3" r="4" fill="#ff7f0e"/>
+<circle cx="1096.0" cy="280.2" r="4" fill="#ff7f0e"/>
+<polyline points="814.0,533.6 908.0,522.9 1002.0,517.7 1096.0,513.6" fill="none" stroke="#2ca02c" stroke-width="2"/>
+<circle cx="814.0" cy="533.6" r="4" fill="#2ca02c"/>
+<circle cx="908.0" cy="522.9" r="4" fill="#2ca02c"/>
+<circle cx="1002.0" cy="517.7" r="4" fill="#2ca02c"/>
+<circle cx="1096.0" cy="513.6" r="4" fill="#2ca02c"/>
+<polyline points="814.0,395.4 908.0,354.5 1002.0,311.8 1096.0,258.7" fill="none" stroke="#9467bd" stroke-width="2"/>
+<circle cx="814.0" cy="395.4" r="4" fill="#9467bd"/>
+<circle cx="908.0" cy="354.5" r="4" fill="#9467bd"/>
+<circle cx="1002.0" cy="311.8" r="4" fill="#9467bd"/>
+<circle cx="1096.0" cy="258.7" r="4" fill="#9467bd"/>
+<rect x="1320" y="185" width="470" height="420" fill="white"/>
+<line x1="1320" y1="605.0" x2="1790" y2="605.0" stroke="#d9d9d9"/>
+<text x="1311" y="609.0" text-anchor="end" font-family="sans-serif" font-size="10">1e-1</text>
+<line x1="1320" y1="535.0" x2="1790" y2="535.0" stroke="#d9d9d9"/>
+<text x="1311" y="539.0" text-anchor="end" font-family="sans-serif" font-size="10">1</text>
+<line x1="1320" y1="465.0" x2="1790" y2="465.0" stroke="#d9d9d9"/>
+<text x="1311" y="469.0" text-anchor="end" font-family="sans-serif" font-size="10">10</text>
+<line x1="1320" y1="395.0" x2="1790" y2="395.0" stroke="#d9d9d9"/>
+<text x="1311" y="399.0" text-anchor="end" font-family="sans-serif" font-size="10">100</text>
+<line x1="1320" y1="325.0" x2="1790" y2="325.0" stroke="#d9d9d9"/>
+<text x="1311" y="329.0" text-anchor="end" font-family="sans-serif" font-size="10">1k</text>
+<line x1="1320" y1="255.0" x2="1790" y2="255.0" stroke="#d9d9d9"/>
+<text x="1311" y="259.0" text-anchor="end" font-family="sans-serif" font-size="10">10k</text>
+<line x1="1320" y1="185.0" x2="1790" y2="185.0" stroke="#d9d9d9"/>
+<text x="1311" y="189.0" text-anchor="end" font-family="sans-serif" font-size="10">100k</text>
+<line x1="1320.0" y1="185" x2="1320.0" y2="605" stroke="#e6e6e6"/>
+<text x="1320.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">100</text>
+<line x1="1414.0" y1="185" x2="1414.0" y2="605" stroke="#e6e6e6"/>
+<text x="1414.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">1k</text>
+<line x1="1508.0" y1="185" x2="1508.0" y2="605" stroke="#e6e6e6"/>
+<text x="1508.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">10k</text>
+<line x1="1602.0" y1="185" x2="1602.0" y2="605" stroke="#e6e6e6"/>
+<text x="1602.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">100k</text>
+<line x1="1696.0" y1="185" x2="1696.0" y2="605" stroke="#e6e6e6"/>
+<text x="1696.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">1M</text>
+<line x1="1790.0" y1="185" x2="1790.0" y2="605" stroke="#e6e6e6"/>
+<text x="1790.0" y="622" text-anchor="middle" font-family="sans-serif" font-size="10">10M</text>
+<rect x="1320" y="185" width="470" height="420" fill="none" stroke="#444"/>
+<text x="1555.0" y="647" text-anchor="middle" font-family="sans-serif" font-size="11">Subscriptions (N)</text>
+<text x="1268" y="395.0" text-anchor="middle" transform="rotate(-90 1268 395.0)" font-family="sans-serif" font-size="11">operations/event</text>
+<polyline points="1414.0,512.3 1508.0,512.3 1602.0,512.3 1696.0,512.3" fill="none" stroke="#1f77b4" stroke-width="2"/>
+<circle cx="1414.0" cy="512.3" r="4" fill="#1f77b4"/>
+<circle cx="1508.0" cy="512.3" r="4" fill="#1f77b4"/>
+<circle cx="1602.0" cy="512.3" r="4" fill="#1f77b4"/>
+<circle cx="1696.0" cy="512.3" r="4" fill="#1f77b4"/>
+<polyline points="1414.0,484.3 1508.0,418.1 1602.0,349.2 1696.0,278.7" fill="none" stroke="#ff7f0e" stroke-width="2"/>
+<circle cx="1414.0" cy="484.3" r="4" fill="#ff7f0e"/>
+<circle cx="1508.0" cy="418.1" r="4" fill="#ff7f0e"/>
+<circle cx="1602.0" cy="349.2" r="4" fill="#ff7f0e"/>
+<circle cx="1696.0" cy="278.7" r="4" fill="#ff7f0e"/>
+<polyline points="1414.0,486.1 1508.0,419.4 1602.0,350.7 1696.0,280.3" fill="none" stroke="#2ca02c" stroke-width="2"/>
+<circle cx="1414.0" cy="486.1" r="4" fill="#2ca02c"/>
+<circle cx="1508.0" cy="419.4" r="4" fill="#2ca02c"/>
+<circle cx="1602.0" cy="350.7" r="4" fill="#2ca02c"/>
+<circle cx="1696.0" cy="280.3" r="4" fill="#2ca02c"/>
+<line x1="720" y1="110" x2="738" y2="110" stroke="#1f77b4" stroke-width="2"/>
+<text x="743" y="114" font-family="sans-serif" font-size="10">comparisons</text>
+<line x1="865" y1="110" x2="883" y2="110" stroke="#ff7f0e" stroke-width="2"/>
+<text x="888" y="114" font-family="sans-serif" font-size="10">visits</text>
+<line x1="1010" y1="110" x2="1028" y2="110" stroke="#2ca02c" stroke-width="2"/>
+<text x="1033" y="114" font-family="sans-serif" font-size="10">allocations</text>
+<line x1="1155" y1="110" x2="1173" y2="110" stroke="#9467bd" stroke-width="2"/>
+<text x="1178" y="114" font-family="sans-serif" font-size="10">moves</text>
+<line x1="1320" y1="110" x2="1338" y2="110" stroke="#1f77b4" stroke-width="2"/>
+<text x="1343" y="114" font-family="sans-serif" font-size="10">segment_lookups</text>
+<line x1="1465" y1="110" x2="1483" y2="110" stroke="#ff7f0e" stroke-width="2"/>
+<text x="1488" y="114" font-family="sans-serif" font-size="10">subscriber_slots</text>
+<line x1="1610" y1="110" x2="1628" y2="110" stroke="#2ca02c" stroke-width="2"/>
+<text x="1633" y="114" font-family="sans-serif" font-size="10">candidates</text>
+<text x="1320" y="660" font-family="sans-serif" font-size="10">Open markers denote zero; trie metrics use named counters.</text>
+</svg>

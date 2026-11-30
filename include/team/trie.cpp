@@ -16,11 +16,14 @@ namespace customTrie {
             for (size_t i = 0; i < size_; ++i) {
                 tempNodes[i] = nodes_[i];
             }
+            KIT_COUNT(stats_, allocations);
+            KIT_COUNT_N(stats_, moves, size_);
             delete[] nodes_;
             nodes_ = tempNodes;
             cap_ = cap;
         }
         nodes_[size_] = new node; // nodes stay in place even when the pointer array grows
+        KIT_COUNT(stats_, allocations);
         return size_++;
     }
 
@@ -44,6 +47,7 @@ namespace customTrie {
         size_ = 0;
         cap_ = 0;
         addNode(); // node 0 is the root
+        stats_.reset();
     }
 
     template <typename T, template <typename> class ChildIndex>
@@ -64,7 +68,10 @@ namespace customTrie {
         const char* part = path;
         for (const char* p = path; true; ++p) {
             if (*p == '/' || !*p) {
-                if (!nodes_[id]->children.find(part, static_cast<size_t>(p - part), id)) { // follow each path segment
+                KIT_COUNT(stats_, visits);
+                KIT_COUNT_EXTRA(stats_, "segment_lookups");
+                if (!nodes_[id]->children.find(
+                        part, static_cast<size_t>(p - part), id, &stats_)) { // follow each path segment
                     return false;
                 }
                 if (!*p) {
@@ -85,9 +92,12 @@ namespace customTrie {
             if (*p == '/' || !*p) {
                 size_t next;
                 size_t len = static_cast<size_t>(p - part);
-                if (!nodes_[id]->children.find(part, len, next)) { // create missing segments as we go
+                KIT_COUNT(stats_, visits);
+                KIT_COUNT_EXTRA(stats_, "segment_lookups");
+                if (!nodes_[id]->children.find(part, len, next, &stats_)) { // create missing segments as we go
                     next = addNode();
-                    nodes_[id]->children.insert(part, len, next);
+                    nodes_[id]->children.insert(part, len, next, &stats_);
+                    KIT_COUNT_EXTRA(stats_, "child_entries_created");
                 }
                 id = next;
                 if (!*p) {
@@ -112,7 +122,14 @@ namespace customTrie {
         //     }
         // }
         // subscribers.push_back(&subscriber);
-        nodes_[id]->subscribers.push_back(&subscriber); // from commit 7578ed0592ca6dfcdc1808cf5aa27b4d5634bf51
+        vector<T*>& subscribers = nodes_[id]->subscribers;
+        KIT_COUNT(stats_, visits);
+        if (subscribers.size() == subscribers.capacity()) {
+            KIT_COUNT(stats_, allocations);
+            KIT_COUNT_N(stats_, moves, subscribers.size());
+            KIT_COUNT_EXTRA(stats_, "subscriber_buffer_resizes");
+        }
+        subscribers.push_back(&subscriber); // from commit 7578ed0592ca6dfcdc1808cf5aa27b4d5634bf51
     }
 
     // Removes a subscriber from a node and returns whether it was found.
@@ -123,12 +140,15 @@ namespace customTrie {
         }
         vector<T*>& subscribers = nodes_[id]->subscribers;
         for (size_t i = 0; i < subscribers.size(); ++i) {
-            KIT_COUNT(subscriber_stats_, visits);
-            KIT_COUNT(subscriber_stats_, comparisons);
+            KIT_COUNT(stats_, visits);
+            KIT_COUNT(stats_, comparisons);
+            KIT_COUNT_EXTRA(stats_, "subscriber_slots");
             if (subscribers[i] == &subscriber) {
-                subscribers[i] = subscribers[subscribers.size() - 1]; // fill the gap with the last subscriber
+                if (i + 1 < subscribers.size()) {
+                    subscribers[i] = subscribers[subscribers.size() - 1]; // fill the gap with the last subscriber
+                    KIT_COUNT(stats_, moves);
+                }
                 subscribers.pop_back();
-                KIT_COUNT(subscriber_stats_, moves);
                 return true;
             }
         }
@@ -145,11 +165,21 @@ namespace customTrie {
         const char* part = path;
         for (const char* p = path;; ++p) {
             if (*p == '/' || !*p) {
-                if (!nodes_[id]->children.find(part, static_cast<size_t>(p - part), id)) {
+                KIT_COUNT(stats_, visits);
+                KIT_COUNT_EXTRA(stats_, "segment_lookups");
+                if (!nodes_[id]->children.find(
+                        part, static_cast<size_t>(p - part), id, &stats_)) {
                     return;
                 }
                 const vector<T*>& subs = nodes_[id]->subscribers; // collect subscribers at each existing prefix
                 for (size_t i = 0; i < subs.size(); ++i) {
+                    KIT_COUNT(stats_, visits);
+                    KIT_COUNT_EXTRA(stats_, "subscriber_slots");
+                    if (subscribers.size() == subscribers.capacity()) {
+                        KIT_COUNT(stats_, allocations);
+                        KIT_COUNT_N(stats_, moves, subscribers.size());
+                        KIT_COUNT_EXTRA(stats_, "match_buffer_resizes");
+                    }
                     subscribers.push_back(subs[i]);
                 }
                 if (!*p) {

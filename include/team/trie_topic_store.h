@@ -24,6 +24,8 @@ public:
 
     void add_subscription(const std::string& topic, const SubId& sub_id) {
         KIT_COUNT(stats_, visits);
+        KIT_COUNT(stats_, comparisons);
+        KIT_COUNT_EXTRA(stats_, "subscription_id_lookups");
         if (by_sub_id_.find(sub_id) != by_sub_id_.end()) {
             return;
         }
@@ -39,8 +41,9 @@ public:
     bool remove_subscription(const std::string& topic, const SubId& sub_id) {
         (void)topic;
         KIT_COUNT(stats_, visits);
-        auto it = by_sub_id_.find(sub_id);
         KIT_COUNT(stats_, comparisons);
+        KIT_COUNT_EXTRA(stats_, "subscription_id_lookups");
+        auto it = by_sub_id_.find(sub_id);
         if (it == by_sub_id_.end()) {
             return false;
         }
@@ -48,7 +51,6 @@ public:
         bool removed = trie_.removeSubscription(slot->node_id, *slot);
         by_sub_id_.erase(it);
         if (removed) {
-            KIT_COUNT(stats_, moves);
             --total_subscribers_;
         }
         return removed;
@@ -59,7 +61,6 @@ public:
     template <class Visitor>
     void visit_matches(const std::string& topic, Visitor&& visitor) const {
         match_buf_.clear();
-        KIT_COUNT(stats_, visits);
         trie_.visitMatches(topic.c_str(), match_buf_);
         for (std::size_t i = 0; i < match_buf_.size(); ++i) {
             const SubHandle* h = match_buf_[i];

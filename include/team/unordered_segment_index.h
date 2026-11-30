@@ -4,6 +4,8 @@
 #include <string>
 #include <unordered_map>
 
+#include "kit/counters.h"
+
 namespace customTrie {
 
 using std::size_t;
@@ -15,21 +17,33 @@ public:
         values_.max_load_factor(0.75f);
     }
 
-    bool find(const char* key, size_t len, T& value) const {
-        if (!key) {
+    bool find(const char* key, size_t len, T& value,
+              kit::Counters* stats = nullptr) const {
+        if (!key || values_.empty()) {
             return false;
         }
-        auto it = values_.find(std::string(key, len));
-        if (it == values_.end()) {
-            return false;
+        const std::string segment(key, len);
+        const size_t bucket = values_.bucket(segment);
+        for (auto it = values_.begin(bucket); it != values_.end(bucket); ++it) {
+            if (stats) {
+                KIT_COUNT(*stats, visits);
+                KIT_COUNT(*stats, comparisons);
+            }
+            if (it->first == segment) {
+                value = it->second;
+                return true;
+            }
         }
-        value = it->second;
-        return true;
+        return false;
     }
 
-    void insert(const char* key, size_t len, const T& value) {
+    void insert(const char* key, size_t len, const T& value,
+                kit::Counters* stats = nullptr) {
         if (!key) {
             return;
+        }
+        if (stats) {
+            KIT_COUNT_EXTRA(*stats, "child_index_inserts");
         }
         values_.insert_or_assign(std::string(key, len), value);
     }

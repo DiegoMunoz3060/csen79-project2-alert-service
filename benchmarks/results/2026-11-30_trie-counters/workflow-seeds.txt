@@ -1,0 +1,12 @@
+M2_W1 N=1000,10000,100000,1000000 events=1000 seed=42
+M2_W2 N=1000,10000,100000,1000000 events=1000 seed=42
+M2_W3 N=1000,10000,100000,1000000 events=1000 seed=42
+M3_W1 N=100000 events=10000 seed=42
+M3_W2 N=100000 events=10000 seed=42
+M3_W3 N=100000 events=10000 seed=42
+M4_TOPIC N=100000 events=10000 seed=42
+M1/M5 reuse the M3_W1/W2/W3 and M4_TOPIC input files above.
+
+M2 uses the generator's single seeded RNG for setup and events. There is no
+separate event seed, and the event streams are not asserted to be identical
+across subscription scales. Input SHA-256 values are in input-sha256.txt.
