@@ -1,0 +1,7 @@
+# M3 workflow input generation
+M3_W1 subs=100000 events=10000 seed=42 event_seed=43
+M3_W2 subs=100000 events=10000 seed=42 event_seed=43
+M3_W3 subs=100000 events=10000 seed=42 event_seed=43
+
+# Inputs: workloads/m3_w1_100k.txt, workloads/m3_w2_100k.txt, workloads/m3_w3_100k.txt
+# Both implementations replay the same input file for each workload.

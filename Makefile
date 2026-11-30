@@ -1,5 +1,5 @@
 BUILD_DIR ?= build
-M3_HASH_RUN_DIR ?= benchmarks/results/$(shell date +%F)_m3_trie-child-index
+M3_HASH_RUN_DIR ?= benchmarks/results/$(shell date +%F)_m3_trie-child-index_after-dup-optimization
 ifeq ($(shell command -v cmake 2>/dev/null),)
 CMAKE ?= /Applications/CMake.app/Contents/bin/cmake
 else
@@ -54,7 +54,7 @@ bench-m3-hashtable: build
 			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl $$impl --input $$input --csv "$(M3_HASH_RUN_DIR)/all-results.csv" --runs 5 --op replay --timing-only --seed 42 --subscriptions 100000 --events 10000 >/dev/null || exit 1; \
 		done; \
 	done
-	python3 benchmarks/plot_m3_hash_table.py --input "$(M3_HASH_RUN_DIR)/all-results.csv" --output-dir "$(M3_HASH_RUN_DIR)"
+	python3 benchmarks/plot_m3_hash_table.py --input "$(M3_HASH_RUN_DIR)/all-results.csv" --output-dir "$(M3_HASH_RUN_DIR)" --trie-change "addSubscription now appends directly instead of scanning the node subscriber vector for a duplicate pointer."
 
 clean:
 	rm -rf $(BUILD_DIR)

@@ -3,6 +3,7 @@ import argparse
 import csv
 import math
 from pathlib import Path
+import subprocess
 
 
 WORKLOADS = ("W1", "W2", "W3")
@@ -90,7 +91,7 @@ def create_plot(rows, output):
     output.write_text("\n".join(parts), encoding="utf-8")
 
 
-def write_run_metadata(rows, output_dir):
+def write_run_metadata(rows, output_dir, trie_change):
     machine_path = output_dir / "machine.csv"
     if not machine_path.exists():
         raise FileNotFoundError(f"machine metadata missing: {machine_path}")
@@ -111,10 +112,21 @@ def write_run_metadata(rows, output_dir):
 
     with machine_path.open(newline="", encoding="utf-8") as handle:
         machine = next(csv.DictReader(handle))
+    source_revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent.parent,
+        text=True,
+    ).strip()
     readme = f"""# M3 Trie Child-Index Comparison
 
 This is a standalone M3 run comparing two implementations on identical W1, W2,
 and W3 inputs. Each workload contains 100,000 subscriptions and 10,000 events.
+
+## Trie revision
+
+- Source commit: `{source_revision}`.
+- Change since the previous run: {trie_change}
+- This removes the per-insertion linear duplicate-pointer check; the trie caller
+  must ensure it does not add the same subscriber object twice to one node.
 
 ## What changed
 
@@ -164,11 +176,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--trie-change", required=True)
     args = parser.parse_args()
 
     rows = load_rows(args.input)
     create_plot(rows, args.output_dir / "M3_trie-child-index-comparison.svg")
-    write_run_metadata(rows, args.output_dir)
+    write_run_metadata(rows, args.output_dir, args.trie_change)
     print(f"wrote M3 plot and metadata to {args.output_dir}")
 
 
