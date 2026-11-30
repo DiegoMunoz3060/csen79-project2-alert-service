@@ -22,8 +22,8 @@ using std::size_t;
             bool findTopic(const char* path, size_t& node) const;
             size_t ensureTopic(const char* path);
 
-            void addSubscription(size_t node, T& subscriber);
-            bool removeSubscription(size_t node, const T& subscriber);
+            size_t addSubscription(size_t node, T& subscriber);
+            bool removeSubscription(size_t node, size_t position, const T& subscriber, T*& moved);
 
             void visitMatches(const char* path, vector<T*>& subscribers) const;
             size_t nodeCount() const;

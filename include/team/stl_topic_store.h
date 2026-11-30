@@ -93,23 +93,25 @@ public:
         }
     }
 
-    void addSubscription(std::size_t id, T& subscriber) {
-        nodes_[id]->subscribers.push_back(&subscriber);
+    std::size_t addSubscription(std::size_t id, T& subscriber) {
+        auto& subs = nodes_[id]->subscribers;
+        const std::size_t position = subs.size();
+        subs.push_back(&subscriber);
+        return position;
     }
 
-    bool removeSubscription(std::size_t id, const T& subscriber) {
-        if (id >= nodes_.size()) {
-            return false;
-        }
+    bool removeSubscription(std::size_t id, std::size_t position,
+                            const T& subscriber, T*& moved) {
+        moved = nullptr;
+        if (id >= nodes_.size()) return false;
         auto& subs = nodes_[id]->subscribers;
-        for (std::size_t i = 0; i < subs.size(); ++i) {
-            if (subs[i] == &subscriber) {
-                subs[i] = subs.back();
-                subs.pop_back();
-                return true;
-            }
+        if (position >= subs.size() || subs[position] != &subscriber) return false;
+        if (position != subs.size() - 1) {
+            moved = subs.back();
+            subs[position] = moved;
         }
-        return false;
+        subs.pop_back();
+        return true;
     }
 
     // Approximate live storage; allocator metadata and deque block overhead are excluded.
@@ -165,10 +167,10 @@ public:
         }
         const std::size_t node_id = trie_.ensureTopic(topic.c_str());
         const std::size_t depth = count_segments(topic);
-        handles_.push_back(SubHandle{sub_id, depth, node_id});
+        handles_.push_back(SubHandle{sub_id, depth, node_id, 0});
         SubHandle* slot = &handles_.back();
         by_sub_id_.emplace(sub_id, slot);
-        trie_.addSubscription(node_id, *slot);
+        slot->position = trie_.addSubscription(node_id, *slot);
         ++total_subscribers_;
     }
 
@@ -181,8 +183,10 @@ public:
             return false;
         }
         SubHandle* slot = it->second;
-        const bool removed = trie_.removeSubscription(slot->node_id, *slot);
-        by_sub_id_.erase(it);
+        SubHandle* moved = nullptr;
+        const bool removed = trie_.removeSubscription(slot->node_id, slot->position, *slot, moved);
+        if (moved) moved->position = slot->position;
+        if (removed) by_sub_id_.erase(it);
         if (removed) {
             KIT_COUNT(stats_, moves);
             --total_subscribers_;
@@ -225,6 +229,7 @@ private:
         SubId id;
         std::size_t depth;
         std::size_t node_id;
+        std::size_t position;
     };
 
     static std::size_t count_segments(const std::string& topic) {

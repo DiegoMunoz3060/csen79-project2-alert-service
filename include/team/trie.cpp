@@ -108,51 +108,41 @@ namespace customTrie {
         }
     }
 
-    // The caller must ensure this subscriber is not already registered here.
-    // template <typename T>
-    // void trie<T>::addSubscription(size_t id, T& subscriber) {
-    //     nodes_[id]->subscribers.push_back(&subscriber);
-    // // Adds a subscriber to a node unless the same object is already present.
+    // Returns the slot so the owner can remove this subscriber without a scan.
     template <typename T, template <typename> class ChildIndex>
-    void trie<T, ChildIndex>::addSubscription(size_t id, T& subscriber) {
-        // vector<T*>& subscribers = nodes_[id]->subscribers;
-        // for (size_t i = 0; i < subscribers.size(); ++i) {
-        //     if (subscribers[i] == &subscriber) {
-        //         return;
-        //     }
-        // }
-        // subscribers.push_back(&subscriber);
+    size_t trie<T, ChildIndex>::addSubscription(size_t id, T& subscriber) {
         vector<T*>& subscribers = nodes_[id]->subscribers;
+        const size_t position = subscribers.size();
         KIT_COUNT(stats_, visits);
         if (subscribers.size() == subscribers.capacity()) {
             KIT_COUNT(stats_, allocations);
             KIT_COUNT_N(stats_, moves, subscribers.size());
             KIT_COUNT_EXTRA(stats_, "subscriber_buffer_resizes");
         }
-        subscribers.push_back(&subscriber); // from commit 7578ed0592ca6dfcdc1808cf5aa27b4d5634bf51
+        subscribers.push_back(&subscriber);
+        return position;
     }
 
-    // Removes a subscriber from a node and returns whether it was found.
+    // The caller keeps each subscriber's slot current after a swap-and-pop.
     template <typename T, template <typename> class ChildIndex>
-    bool trie<T, ChildIndex>::removeSubscription(size_t id, const T& subscriber) {
-        if (id >= size_) {
-            return false;
-        }
+    bool trie<T, ChildIndex>::removeSubscription(size_t id, size_t position,
+                                                   const T& subscriber, T*& moved) {
+        moved = nullptr;
+        if (id >= size_) return false;
         vector<T*>& subscribers = nodes_[id]->subscribers;
-        for (size_t i = 0; i < subscribers.size(); ++i) {
-            KIT_COUNT(stats_, visits);
-            KIT_COUNT(stats_, comparisons);
-            KIT_COUNT_EXTRA(stats_, "subscriber_slots");
-            if (subscribers[i] == &subscriber) {
-                if (i + 1 < subscribers.size()) {
-                    subscribers[i] = subscribers[subscribers.size() - 1]; // fill the gap with the last subscriber
-                    KIT_COUNT(stats_, moves);
-                }
-                subscribers.pop_back();
-                return true;
-            }
+        if (position >= subscribers.size()) return false;
+        KIT_COUNT(stats_, visits);
+        KIT_COUNT(stats_, comparisons);
+        KIT_COUNT_EXTRA(stats_, "subscriber_slots");
+        if (subscribers[position] != &subscriber) return false;
+        const size_t last = subscribers.size() - 1;
+        if (position != last) {
+            moved = subscribers[last];
+            subscribers[position] = moved;
+            KIT_COUNT(stats_, moves);
         }
-        return false;
+        subscribers.pop_back();
+        return true;
     }
 
     // Appends subscriber references from each existing prefix of a path.

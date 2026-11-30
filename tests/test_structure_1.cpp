@@ -85,14 +85,15 @@ TEST_CASE("STL and custom topic stores agree through updates") {
     CHECK(custom.subscriber_count() == stl.subscriber_count());
 }
 
-TEST_CASE("Trie removal reports crowded-bucket scan cost") {
+TEST_CASE("Trie removal inspects one subscriber slot") {
     team::TrieTopicStore<> custom;
     for (std::uint64_t id = 1; id <= 1000; ++id) {
         custom.add_subscription("news/crowd", id);
     }
     custom.reset_stats();
     CHECK(custom.remove_subscription("news/crowd", 1000));
-    CHECK(custom.stats().visits >= 1000);
+    CHECK(custom.stats().visits == 2);
+    CHECK(custom.stats().extra.at("subscriber_slots") == 1);
     CHECK(custom.stats().moves == 0);
 
     custom.reset_stats();
@@ -125,4 +126,33 @@ TEST_CASE("Trie SUB and PUB counters include path and subscriber traversal") {
     CHECK(pub_stats.extra.at("segment_lookups") == 3);
     CHECK(pub_stats.extra.at("subscriber_slots") == 4);
     CHECK(pub_stats.extra.at("candidates") == 4);
+}
+
+namespace {
+template <class Store>
+void check_removal_positions() {
+    Store store;
+    for (std::uint64_t id = 1; id <= 1000; ++id) store.add_subscription("news/crowd", id);
+    CHECK(store.remove_subscription("news/crowd", 1));
+    CHECK(store.remove_subscription("news/crowd", 1000)); // moved into the first slot
+    CHECK(store.remove_subscription("news/crowd", 500));
+    CHECK(store.remove_subscription("news/crowd", 999)); // moved twice
+    CHECK_FALSE(store.remove_subscription("news/crowd", 1));
+    store.add_subscription("news/crowd", 1);
+    for (std::uint64_t id = 1; id <= 998; ++id) {
+        if (id != 500) CHECK(store.remove_subscription("news/crowd", id));
+    }
+    CHECK(store.subscriber_count() == 0);
+    std::size_t count = 0;
+    store.visit_matches("news/crowd", [&](std::size_t, std::uint64_t) { ++count; });
+    CHECK(count == 0);
+}
+}
+
+TEST_CASE("Topic stores maintain positions through swap, removal, and resubscription") {
+    SUBCASE("custom") { check_removal_positions<team::TrieTopicStore<>>(); }
+    SUBCASE("unordered child") {
+        check_removal_positions<team::TrieTopicStore<std::uint64_t, customTrie::unordered_segment_index>>();
+    }
+    SUBCASE("STL") { check_removal_positions<team::StlTopicStore<>>(); }
 }
