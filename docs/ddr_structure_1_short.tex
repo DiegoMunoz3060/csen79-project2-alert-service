@@ -8,6 +8,11 @@
 \setlength{\emergencystretch}{2em}
 \newcommand{\src}[2]{\href{../benchmarks/results/2026-11-28_release_o2/#1}{#2}}
 \begin{document}
+
+\begin{quote}\small
+\textbf{Baseline update:} The current \texttt{StlTopicStore} is now an STL-backed segment trie with the same subscriber and removal flow as the custom trie. The November 28 STL measurements and full-topic map analysis below describe the previous baseline, retained in \texttt{playground/previous\_stl\_topic\_store}; they do not measure the new STL trie. Fresh results are required for the current baseline.
+\end{quote}
+
 \begin{center}{\large\bfseries DDR 1: Hierarchical Topic Store}\end{center}
 \textbf{Choice:} hand-built segment trie; \textbf{comparison:} STL full-topic hash map (\texttt{StlTopicStore}).
 
@@ -25,7 +30,7 @@ Remove subscription & $O(L+d+b)$ including path lookup & $O(L)$ expected with po
 Match prefixes & $O(L+d+a)$ & $O(\sum_{i=1}^d L_i+a)$ expected & $O(NL+a)$ \\\bottomrule
 \end{tabularx}
 \end{center}
-$L_i$ is the byte length of prefix $i$. Removal costs describe lookup plus removal; the current trie adapter holds a node ID and can skip the path lookup. The service adapter creates a fresh stable handle, rejects a duplicate active ID, and appends that handle without scanning the bucket. The public trie method appends without checking for duplicates; its caller must ensure the address is unique at that node. The map uses a subscription-position index and swap-and-pop. All methods require valid lifetime management and output work.
+$L_i$ is the byte length of prefix $i$. Removal costs describe lookup plus removal; the current trie adapter holds a node ID and can skip the path lookup. The service adapter creates a fresh stable handle, ignores a duplicate active ID, and appends that handle without scanning the bucket. The public trie method appends without checking for duplicates; its caller must ensure the address is unique at that node. The map uses a subscription-position index and swap-and-pop. All methods require valid lifetime management and output work.
 
 \textbf{4. Prediction and estimation.} At $N=100{,}000$, consider a depth-three topic with five bytes per segment and all prefixes present. The trie hashes $15$ segment bytes, while the full-topic map hashes $5+11+17=33$ prefix bytes, giving an estimated map/trie hashing-work ratio of $2.2$. With 100 returned candidates, a simplified model that assigns equal cost to each hashed byte and candidate estimates a ratio of $(33+100)/(15+100)\approx1.16$. A flat list may inspect all 100,000 subscriptions per publication. These are analytical estimates, not wall-clock predictions; collisions, allocation, path depth and candidate count change the result.
 

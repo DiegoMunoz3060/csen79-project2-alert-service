@@ -2,102 +2,249 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <deque>
+#include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "kit/counters.h"
 
 namespace team {
 
-// STL baseline for Core Structure 1 (Hierarchical Topic Store).
-// Maps exact topic paths to their direct subscribers and enumerates all
-// matching slash-delimited prefixes from shallowest (depth 1) to deepest.
+// Same segment trie, stable node IDs and non-owning subscriber pointers as
+// customTrie::trie; STL containers replace its custom vector and hash table.
+template <class T>
+class StlSegmentTrie {
+    struct Node {
+        std::unordered_map<std::string, std::size_t> children;
+        std::vector<T*> subscribers;
+    };
+    std::vector<std::unique_ptr<Node>> nodes_;
+
+    static bool valid(const char* path) {
+        if (!path || !*path || *path == '/') {
+            return false;
+        }
+        for (const char* p = path; *p; ++p) {
+            if (*p == '/' && (p[1] == '/' || p[1] == '\0')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    std::size_t add_node() {
+        nodes_.push_back(std::make_unique<Node>());
+        return nodes_.size() - 1;
+    }
+
+public:
+    StlSegmentTrie() {
+        add_node();
+    }
+    StlSegmentTrie(const StlSegmentTrie&) = delete;
+    StlSegmentTrie& operator=(const StlSegmentTrie&) = delete;
+
+    bool findTopic(const char* path, std::size_t& result) const {
+        if (!valid(path)) {
+            return false;
+        }
+        std::size_t id = 0;
+        const char* part = path;
+        for (const char* p = path;; ++p) {
+            if (*p == '/' || !*p) {
+                auto it = nodes_[id]->children.find(std::string(part, p - part));
+                if (it == nodes_[id]->children.end()) {
+                    return false;
+                }
+                id = it->second;
+                if (!*p) {
+                    result = id;
+                    return true;
+                }
+                part = p + 1;
+            }
+        }
+    }
+
+    // As in the custom trie, the caller must supply a valid path.
+    std::size_t ensureTopic(const char* path) {
+        std::size_t id = 0;
+        const char* part = path;
+        for (const char* p = path;; ++p) {
+            if (*p == '/' || !*p) {
+                std::string segment(part, p - part);
+                auto it = nodes_[id]->children.find(segment);
+                std::size_t next;
+                if (it == nodes_[id]->children.end()) {
+                    next = add_node();
+                    nodes_[id]->children.emplace(std::move(segment), next);
+                } else {
+                    next = it->second;
+                }
+                id = next;
+                if (!*p) {
+                    return id;
+                }
+                part = p + 1;
+            }
+        }
+    }
+
+    void addSubscription(std::size_t id, T& subscriber) {
+        nodes_[id]->subscribers.push_back(&subscriber);
+    }
+
+    bool removeSubscription(std::size_t id, const T& subscriber) {
+        if (id >= nodes_.size()) {
+            return false;
+        }
+        auto& subs = nodes_[id]->subscribers;
+        for (std::size_t i = 0; i < subs.size(); ++i) {
+            if (subs[i] == &subscriber) {
+                subs[i] = subs.back();
+                subs.pop_back();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Approximate live storage; allocator metadata and deque block overhead are excluded.
+    std::size_t memoryBytesEstimate() const {
+        std::size_t bytes = nodes_.capacity() * sizeof(std::unique_ptr<Node>);
+        for (const auto& node : nodes_) {
+            bytes += sizeof(Node);
+            bytes += node->children.bucket_count() * sizeof(void*);
+            bytes += node->children.size() *
+                     (sizeof(typename decltype(node->children)::value_type) + 2 * sizeof(void*));
+            for (const auto& child : node->children) {
+                bytes += child.first.capacity() + 1;
+            }
+            bytes += node->subscribers.capacity() * sizeof(T*);
+        }
+        return bytes;
+    }
+
+    void visitMatches(const char* path, std::vector<T*>& matches) const {
+        if (!valid(path)) {
+            return;
+        }
+        std::size_t id = 0;
+        const char* part = path;
+        for (const char* p = path;; ++p) {
+            if (*p == '/' || !*p) {
+                auto it = nodes_[id]->children.find(std::string(part, p - part));
+                if (it == nodes_[id]->children.end()) {
+                    return;
+                }
+                id = it->second;
+                for (T* sub : nodes_[id]->subscribers) {
+                    matches.push_back(sub);
+                }
+                if (!*p) {
+                    return;
+                }
+                part = p + 1;
+            }
+        }
+    }
+};
+
+// STL-backed segment trie with the same topic-store behavior as TrieTopicStore.
+// Duplicate active subscription IDs are ignored by both implementations.
 template <class SubId = std::uint64_t>
 class StlTopicStore {
 public:
     void add_subscription(const std::string& topic, const SubId& sub_id) {
         KIT_COUNT(stats_, visits);
-        auto& vec = topics_[topic];
-        positions_[sub_id] = vec.size();
-        vec.push_back(sub_id);
+        if (by_sub_id_.find(sub_id) != by_sub_id_.end()) {
+            return;
+        }
+        const std::size_t node_id = trie_.ensureTopic(topic.c_str());
+        const std::size_t depth = count_segments(topic);
+        handles_.push_back(SubHandle{sub_id, depth, node_id});
+        SubHandle* slot = &handles_.back();
+        by_sub_id_.emplace(sub_id, slot);
+        trie_.addSubscription(node_id, *slot);
         ++total_subscribers_;
     }
 
     bool remove_subscription(const std::string& topic, const SubId& sub_id) {
+        (void)topic;
         KIT_COUNT(stats_, visits);
-        auto it = topics_.find(topic);
+        auto it = by_sub_id_.find(sub_id);
         KIT_COUNT(stats_, comparisons);
-        if (it == topics_.end()) {
+        if (it == by_sub_id_.end()) {
             return false;
         }
-        auto& vec = it->second;
-        auto pos = positions_.find(sub_id);
-        KIT_COUNT(stats_, visits);
-        if (pos == positions_.end() || pos->second >= vec.size() || vec[pos->second] != sub_id) {
-            return false;
-        }
-        std::size_t i = pos->second;
-        if (i + 1 < vec.size()) {
-            vec[i] = vec.back();
-            positions_[vec[i]] = i;
+        SubHandle* slot = it->second;
+        const bool removed = trie_.removeSubscription(slot->node_id, *slot);
+        by_sub_id_.erase(it);
+        if (removed) {
             KIT_COUNT(stats_, moves);
+            --total_subscribers_;
         }
-        vec.pop_back();
-        positions_.erase(pos);
-        --total_subscribers_;
-        return true;
+        return removed;
     }
 
-    // Calls visitor(prefix_depth, sub_id) for every direct subscriber at every
-    // slash-delimited prefix of `topic`, shallowest to deepest.
     template <class Visitor>
     void visit_matches(const std::string& topic, Visitor&& visitor) const {
-        std::size_t depth = 0;
-        std::size_t pos = 0;
-        while (pos < topic.size()) {
-            std::size_t slash = topic.find('/', pos);
-            std::size_t end = (slash == std::string::npos) ? topic.size() : slash;
-            ++depth;
-            std::string prefix = topic.substr(0, end);
-            KIT_COUNT(stats_, visits);
-            auto it = topics_.find(prefix);
-            KIT_COUNT(stats_, comparisons);
-            if (it != topics_.end()) {
-                for (const SubId& sub_id : it->second) {
-                    KIT_COUNT_EXTRA(stats_, "candidates");
-                    visitor(depth, sub_id);
-                }
-            }
-            if (slash == std::string::npos) {
-                break;
-            }
-            pos = slash + 1;
+        match_buf_.clear();
+        KIT_COUNT(stats_, visits);
+        trie_.visitMatches(topic.c_str(), match_buf_);
+        for (const SubHandle* handle : match_buf_) {
+            KIT_COUNT_EXTRA(stats_, "candidates");
+            visitor(handle->depth, handle->id);
         }
     }
 
-    std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t subscriber_count() const {
+        return total_subscribers_;
+    }
+
     std::size_t memory_bytes_estimate() const {
-        std::size_t bytes = sizeof(*this);
-        bytes += topics_.bucket_count() * sizeof(void*);
-        bytes += topics_.size() *
-                 (sizeof(std::pair<const std::string, std::vector<SubId>>) + 2 * sizeof(void*));
-        for (const auto& [topic, subscribers] : topics_) {
-            bytes += topic.capacity() + 1;
-            bytes += subscribers.capacity() * sizeof(SubId);
-        }
-        bytes += positions_.bucket_count() * sizeof(void*);
-        bytes += positions_.size() *
-                 (sizeof(std::pair<const SubId, std::size_t>) + 2 * sizeof(void*));
-        return bytes;
+        return sizeof(*this) + handles_.size() * sizeof(SubHandle) +
+               by_sub_id_.bucket_count() * sizeof(void*) +
+               by_sub_id_.size() * (sizeof(std::pair<const SubId, SubHandle*>) + 2 * sizeof(void*)) +
+               trie_.memoryBytesEstimate() + match_buf_.capacity() * sizeof(SubHandle*);
     }
 
-    const kit::Counters& stats() const { return stats_; }
-    void reset_stats() { stats_.reset(); }
+    const kit::Counters& stats() const {
+        return stats_;
+    }
+
+    void reset_stats() {
+        stats_.reset();
+    }
 
 private:
-    std::unordered_map<std::string, std::vector<SubId>> topics_;
-    std::unordered_map<SubId, std::size_t> positions_;
+    struct SubHandle {
+        SubId id;
+        std::size_t depth;
+        std::size_t node_id;
+    };
+
+    static std::size_t count_segments(const std::string& topic) {
+        if (topic.empty()) {
+            return 0;
+        }
+        std::size_t count = 1;
+        for (char ch : topic) {
+            if (ch == '/') {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    // Handles outlive the non-owning pointers stored in trie_ and match_buf_.
+    std::deque<SubHandle> handles_;
+    std::unordered_map<SubId, SubHandle*> by_sub_id_;
+    StlSegmentTrie<SubHandle> trie_;
+    mutable std::vector<SubHandle*> match_buf_;
     std::size_t total_subscribers_ = 0;
     mutable kit::Counters stats_;
 };

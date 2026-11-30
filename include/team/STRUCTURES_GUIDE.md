@@ -115,4 +115,4 @@ values.pop_back();     // size() == 1
 
 Growing storage invalidates pointers and references to existing elements. This implementation allocates with `new T[capacity]`, so `T` must support default construction and copy assignment. `pop_back()` and `clear()` only change the logical size; removed elements are not destroyed immediately. Storage is released when replaced or destroyed.
 
-The service adapter creates a fresh stable handle for each subscription and rejects duplicate active subscription IDs before calling `addSubscription`.
+The service adapter creates a fresh stable handle for each subscription and ignores duplicate active subscription IDs before calling `addSubscription`.

@@ -35,6 +35,11 @@
 
 \begin{document}
 
+\begin{quote}\small
+\textbf{Baseline update:} The current \texttt{StlTopicStore} is now an STL-backed segment trie with the same subscriber and removal flow as the custom trie. The November 28 STL measurements and full-topic map analysis below describe the previous baseline, retained in \texttt{playground/previous\_stl\_topic\_store}; they do not measure the new STL trie. Fresh results are required for the current baseline.
+\end{quote}
+
+
 {\LARGE\bfseries Design Decision Record 1}
 
 \vspace{4pt}
@@ -247,7 +252,7 @@ Let
 \end{tabularx}
 
 These bounds assume well-distributed hashes. Collisions may
-increase traversal costs. The service adapter creates a fresh stable handle, rejects duplicate active IDs, and appends without a bucket scan. The public trie insertion method also appends in amortized $O(1)$; callers are responsible for avoiding duplicate addresses.
+increase traversal costs. The service adapter creates a fresh stable handle, ignores duplicate active IDs, and appends without a bucket scan. The public trie insertion method also appends in amortized $O(1)$; callers are responsible for avoiding duplicate addresses.
 
 Storage is proportional to the number of nodes, stored segment
 bytes, hash-table bucket capacity, and subscriber pointers,

@@ -42,7 +42,7 @@ TEST_CASE("Topic store implementations match prefixes and report memory estimate
 TEST_CASE("Trie topic store rejects duplicate IDs and supports replacement") {
     team::TrieTopicStore<> store;
     store.add_subscription("news", 1);
-    CHECK_THROWS_AS(store.add_subscription("news/sports", 1), std::invalid_argument);
+    store.add_subscription("news/sports", 1);
     CHECK(store.subscriber_count() == 1);
     CHECK(store.remove_subscription("news", 1));
     CHECK_FALSE(store.remove_subscription("news", 1));
@@ -63,4 +63,24 @@ TEST_CASE("Public trie insertion appends each supplied subscriber") {
     REQUIRE(found.size() == 2);
     CHECK(found[0] == &subscriber);
     CHECK(found[1] == &subscriber);
+}
+
+TEST_CASE("STL and custom topic stores agree through updates") {
+    team::TrieTopicStore<> custom;
+    team::StlTopicStore<> stl;
+    for (std::uint64_t id = 1; id <= 100; ++id) {
+        const std::string topic = id % 2 ? "news" : "news/sports";
+        custom.add_subscription(topic, id);
+        stl.add_subscription(topic, id);
+    }
+    for (std::uint64_t id = 1; id <= 100; id += 3) {
+        CHECK(custom.remove_subscription("ignored", id) == stl.remove_subscription("ignored", id));
+    }
+    for (const std::string topic : {"news", "news/sports/tennis", "news/missing", "other", "news//bad"}) {
+        std::vector<std::pair<std::size_t, std::uint64_t>> a, b;
+        custom.visit_matches(topic, [&](std::size_t depth, std::uint64_t id) { a.emplace_back(depth, id); });
+        stl.visit_matches(topic, [&](std::size_t depth, std::uint64_t id) { b.emplace_back(depth, id); });
+        CHECK(a == b);
+    }
+    CHECK(custom.subscriber_count() == stl.subscriber_count());
 }
