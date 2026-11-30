@@ -519,21 +519,22 @@ private:
     }
 
     void handle_inbox(const ParsedCommand& cmd, std::ostream& out) {
-        if (quiet_) {
-            return;
-        }
         auto uit = user_ids_.find(cmd.user);
         if (uit != user_ids_.end()) {
             auto& u = users_[uit->second];
             std::size_t limit = cmd.has_limit ? cmd.limit : inbox_capacity_;
             track_inbox_operation(u, [&]() {
                 u.inbox.visit_last_oldest_first(limit, [&](const AlertRecord& a) {
-                    out << "ALERT " << format_time(a.time) << ' ' << u.name << ' '
-                        << a.topic << ' ' << a.formatted_message() << '\n';
+                    if (!quiet_) {
+                        out << "ALERT " << format_time(a.time) << ' ' << u.name << ' '
+                            << a.topic << ' ' << a.formatted_message() << '\n';
+                    }
                 });
             });
         }
-        out << "END\n";
+        if (!quiet_) {
+            out << "END\n";
+        }
     }
 
     void handle_history(const ParsedCommand& cmd, std::ostream& out) {

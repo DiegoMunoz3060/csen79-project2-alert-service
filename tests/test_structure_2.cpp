@@ -314,3 +314,16 @@ TEST_CASE("PriceThresholdAVL stays balanced on strictly decreasing M4 worst-case
     CHECK(avl.stats().comparisons == 0);
     CHECK(avl.stats().extra.empty());
 }
+
+TEST_CASE("Sorted array counts descending M4 front inserts and front deletions") {
+    team::SortedThresholdArray<> arr;
+    for (int i = 1000; i >= 1; --i) {
+        arr.insert(static_cast<std::int64_t>(i), static_cast<std::uint64_t>(1001 - i));
+    }
+    CHECK(arr.check_invariants());
+    CHECK(arr.stats().moves > 499000);
+
+    arr.reset_stats();
+    CHECK(arr.erase(1, 1000));
+    CHECK(arr.stats().moves >= 999);
+}

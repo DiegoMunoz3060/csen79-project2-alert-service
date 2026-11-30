@@ -4,6 +4,7 @@
 #include "hashtable.h"
 #include "unordered_segment_index.h"
 #include "vector.h"
+#include "kit/counters.h"
 
 namespace customTrie {
 
@@ -27,6 +28,8 @@ using std::size_t;
             void visitMatches(const char* path, vector<T*>& subscribers) const;
             size_t nodeCount() const;
             size_t memoryBytesEstimate() const;
+            kit::Counters stats() const { return subscriber_stats_; }
+            void resetStats() { subscriber_stats_.reset(); }
 
         private:
             struct node {
@@ -36,6 +39,7 @@ using std::size_t;
             node** nodes_;
             size_t size_;
             size_t cap_;
+            mutable kit::Counters subscriber_stats_;
             size_t addNode();
             static bool valid(const char* path);
 

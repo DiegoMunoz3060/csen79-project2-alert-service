@@ -84,3 +84,14 @@ TEST_CASE("STL and custom topic stores agree through updates") {
     }
     CHECK(custom.subscriber_count() == stl.subscriber_count());
 }
+
+TEST_CASE("Trie removal reports crowded-bucket scan cost") {
+    team::TrieTopicStore<> custom;
+    for (std::uint64_t id = 1; id <= 1000; ++id) {
+        custom.add_subscription("news/crowd", id);
+    }
+    custom.reset_stats();
+    CHECK(custom.remove_subscription("news/crowd", 1000));
+    CHECK(custom.stats().visits >= 1000);
+    CHECK(custom.stats().moves >= 1);
+}

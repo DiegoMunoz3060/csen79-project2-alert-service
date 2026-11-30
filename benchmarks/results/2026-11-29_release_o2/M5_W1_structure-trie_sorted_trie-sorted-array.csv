@@ -1,0 +1,2 @@
+team,workload,impl,topic_elements,topic_estimated_bytes,topic_bytes_per_element,price_elements,price_estimated_bytes,price_bytes_per_element,allocator_metadata_included,seed,subscriptions,events,pending_deliveries
+team,W1,trie_sorted,84277,6606204,78.3868,15723,416568,26.4942,no,42,100000,10000,0

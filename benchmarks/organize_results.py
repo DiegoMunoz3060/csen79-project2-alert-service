@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "raw_csv"
 PLOTS = ROOT / "plots"
-RUN_DIR = ROOT / "results" / "2026-11-28_release_o2"
+RUN_DIR = ROOT / "results" / "2026-11-29_release_o2"
 IMPLEMENTATIONS = ("main", "trie_sorted", "trie_stl_price", "stl_topic_avl", "alt", "stl")
 SCALES = ("1000", "10000", "100000", "1000000")
 
@@ -47,7 +47,7 @@ def validate_run():
         for impl in IMPLEMENTATIONS:
             expected[(workload, impl, "replay", "100000")] += 1
             m1_m5_pairs.add((workload, impl))
-    for workload in ("M4", "PENDING"):
+    for workload in ("M4_PRICE", "M4_TOPIC", "M4_INBOX", "M4_SCHEDULER", "PENDING"):
         for impl in IMPLEMENTATIONS:
             expected[(workload, impl, "events", "100000")] += 1
             m1_m5_pairs.add((workload, impl))
@@ -67,7 +67,7 @@ def validate_run():
         if row["workload"] in ("W1", "W2", "W3"):
             expected_events = "1000" if row["operation"] == "events" else "10000"
             expected_n = expected_events if row["operation"] == "events" else "110000"
-        elif row["workload"] == "M4":
+        elif row["workload"].startswith("M4"):
             expected_events, expected_n = "10000", "10000"
         else:
             expected_events, expected_n = "2", "2"
@@ -146,9 +146,12 @@ def main():
     m3_plot = PLOTS / "m3_single-swap-comparisons.svg"
     if m3_plot.exists():
         shutil.copy2(m3_plot, RUN_DIR / "M3_single-swap-comparisons.svg")
+    m4_plot = PLOTS / "m4_worst-case-comparisons.svg"
+    if m4_plot.exists():
+        shutil.copy2(m4_plot, RUN_DIR / "M4_worst-case-comparisons.svg")
 
     (RUN_DIR / "README.md").write_text(
-        """# Benchmark run: 2026-11-28, optimized Release
+        """# Benchmark run: 2026-11-29, optimized Release
 
 ## Run setup
 
@@ -161,9 +164,9 @@ def main():
 - `events` mode builds the leading subscriptions before timing, then measures
   the workload events only.
 - `--quiet` is enabled and routine harness output is redirected to `/dev/null`.
-- Fixed generator seed: 42 for every workload; W1/W2/W3 event streams use
-  seed 43 (generator seed + 1), independent of subscription-scale RNG draws;
-  the event-type sequence is constant across M2 scales.
+- Fixed generator seed: 42 for every workload. The same deterministic generator
+  RNG produces setup and event commands, and the M2 event sequence is constant
+  across subscription scales.
   Exact generated scale matrix is recorded in `workflow-seeds.txt`.
 
 ## Implementations and isolated comparisons
@@ -209,6 +212,13 @@ positive values. The `main` time series is connected and named in each title.
 M2 uses `main` for these three scaled workload families.
 M3 uses separate 100k-subscription, 10k-event inputs for each of W1, W2, and W3.
 
+## M4 worst-case cases
+
+M4_PRICE inserts 100,000 descending thresholds on `items/phones/item0`, then
+removes from the array's early positions. M4_TOPIC crowds `news/crowd` and
+removes subscribers in scan order. M4_INBOX overflows a bounded inbox while
+M4_SCHEDULER exercises repeated scheduled wakeups.
+
 ## 100k pending-delivery case
 
 `PENDING` creates 100,000 scheduled subscribers to `news/pending`, publishes one
@@ -227,15 +237,43 @@ portable and is excluded; see the `allocator_metadata_included` field.
 
 ## Files
 
-- `all-results.csv`: complete timing and built-in counter results.
-- `W*_structure-*.csv`, `M4_structure-*.csv`, `PENDING_structure-*.csv`:
-  timing rows partitioned by workload and implementation.
-- `M1_all-command-operation-counts.csv` and `M1_*`: per-command average and
-  maximum comparisons, visits, allocations, and moves.
-- `M5_per-structure-memory.csv` and `M5_*`: per-structure memory estimates.
-- `M2_w1_scaling.svg`, `M2_w2_scaling.svg`, `M2_w3_scaling.svg`: scaling plots.
-- `M3_single-swap-comparisons.svg`: isolated configuration comparisons.
-- `machine.csv`, `workflow-seeds.txt`: machine and generator metadata.
+- `all-results.csv`: complete timing and built-in-counter matrix used for DDR
+  Part 5 measurements and for reconstructing every workload/implementation pair.
+- `W*_structure-*.csv`, `M4*_structure-*.csv`, `PENDING_structure-*.csv`:
+  workload-and-implementation slices for quick DDR tables and plots.
+- `M1_all-command-operation-counts.csv` and `M1_*`: average and maximum
+  comparisons, visits, allocations, moves, and structure-specific extras
+  grouped by command. The M1 price `SUB`/`UNSUB` and topic removal rows explain
+  asymptotic predictions; M1 `INBOX`/`HISTORY` rows reflect instrumented work
+  rather than output formatting.
+- `M5_per-structure-memory.csv` and `M5_*`: DDR memory estimates for topic
+  elements and price-threshold elements, including estimated bytes and bytes per
+  element. System allocator metadata is intentionally excluded and identified
+  by `allocator_metadata_included=no`.
+- `M2_w1_scaling.svg`, `M2_w2_scaling.svg`, `M2_w3_scaling.svg`: required
+  log-log scaling evidence for 1k--1m subscriptions. They combine median ns/op
+  with comparisons, visits, allocations, and moves per timed event.
+- `M3_single-swap-comparisons.svg`: isolated W1/W2/W3 replay comparisons for
+  the main, trie-sorted, trie-STL-map, STL-topic, and combined configurations.
+- `M4_worst-case-comparisons.svg`: split M4 timing comparison by price, topic,
+  inbox, and scheduler worst-case workload.
+- `M4*_structure-*` and `M1_M4*` CSV slices: preserve the split M4 evidence.
+  M4_PRICE is the DDR relevance case for sorted-array shifting versus AVL and
+  std::map behavior. M4_TOPIC exposes trie bucket scan/removal cost against the
+  position-map STL topic store. M4_INBOX verifies bounded-read behavior.
+  M4_SCHEDULER is supplemental scheduler evidence; PENDING is the 100k
+  pending-delivery scheduler workload.
+- `machine.csv`, `workflow-seeds.txt`: exact host metadata and generator
+  reproducibility records. Combined with the CMake/Make targets and this README,
+  they identify the software and workload matrix for rerunning the benchmark.
+
+For a Part 5 reproducibility rerun:
+1. Build with the repository's Release configuration.
+2. Generate the targets in `Makefile`/CMake for W1-W3 scales, M3, split M4, and PENDING.
+3. Run `make bench` or replay the harness commands in `Makefile`; retain the
+   machine, seeds, raw CSV, M1/M5 CSV, and SVG artifacts.
+4. Run `python3 benchmarks/organize_results.py` to validate the matrix and copy
+   the organized run into the dated results directory.
 """,
         encoding="utf-8",
     )

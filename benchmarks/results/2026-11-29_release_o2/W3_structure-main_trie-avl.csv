@@ -1,0 +1,6 @@
+team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,comparisons,visits,allocations,moves,extra,build_flags,seed,subscriptions,events,pending_deliveries
+team,alerts,W3,main,1000,events,5,156584,156.584,22562,12178,0,2121,pops=169;pushes=169;returned=558;rotations=405,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000,1000,0
+team,alerts,W3,main,1000,events,5,1.45983e+06,1459.83,149585,81525,0,19111,pops=898;pushes=898;returned=5657;rotations=3792,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,10000,1000,0
+team,alerts,W3,main,1000,events,5,3.28019e+07,32801.9,1599992,864513,0,175623,pops=7646;pushes=7646;returned=56437;rotations=25327,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,1000,0
+team,alerts,W3,main,1000,events,5,4.21643e+08,421643,16087536,8684078,0,3614198,pops=75532;pushes=75532;returned=564427;rotations=40369,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000000,1000,0
+team,alerts,W3,main,110000,replay,5,1.00697e+08,915.428,4361234,2674205,56263,511207,pops=70771;pushes=71368;returned=88441;rotations=78993,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000,0

@@ -78,8 +78,15 @@ public:
                match_buf_.capacity() * sizeof(SubHandle*);
     }
 
-    const kit::Counters& stats() const { return stats_; }
-    void reset_stats() { stats_.reset(); }
+    kit::Counters stats() const {
+        kit::Counters total = stats_;
+        total += trie_.stats();
+        return total;
+    }
+    void reset_stats() {
+        stats_.reset();
+        trie_.resetStats();
+    }
 
 private:
     struct SubHandle {

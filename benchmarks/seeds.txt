@@ -20,5 +20,8 @@ M3_W1 subs=100000 events=10000 seed=42 event_seed=43
 M3_W2 subs=100000 events=10000 seed=42 event_seed=43
 M3_W3 subs=100000 events=10000 seed=42 event_seed=43
 
-M4 subs=100000 events=10000 seed=42
+M4_PRICE subs=100000 events=10000 seed=42
+M4_TOPIC subs=100000 events=10000 seed=42
+M4_INBOX subs=100000 events=10000 seed=42
+M4_SCHEDULER subs=100000 events=10000 seed=42
 PENDING subs=100000 pending_deliveries=100000 seed=42

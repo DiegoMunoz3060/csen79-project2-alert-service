@@ -1,0 +1,7 @@
+team,workload,impl,command,count,comparisons_avg,comparisons_max,visits_avg,visits_max,allocations_avg,allocations_max,moves_avg,moves_max,extra_avg,extra_max,seed,subscriptions,events,pending_deliveries
+team,W3,stl_topic_avl,HISTORY,117,0,0,0,0,0,0,0,0,pops=0;pushes=0;returned=0;rotations=0,pops=0;pushes=0;returned=0;rotations=0,42,100000,10000,0
+team,W3,stl_topic_avl,INBOX,94,0,0,0.787234,1,0,0,0,0,pops=0;pushes=0;returned=0;rotations=0,pops=0;pushes=0;returned=0;rotations=0,42,100000,10000,0
+team,W3,stl_topic_avl,PRICE,8549,282.376,1269628,151.533,679927,0,0,29.3868,128136,pops=0;pushes=0;returned=10.3452;rotations=4.64873,pops=0;pushes=0;returned=45113;rotations=20268,42,100000,10000,0
+team,W3,stl_topic_avl,SUB,100000,19.4197,33,13.0184,19,0.56263,1,1.18351,6,pushes=0.00598;rotations=0.39251,pushes=1;rotations=2,42,100000,10000,0
+team,W3,stl_topic_avl,TICK,946,0,0,75.8108,475,0,0,149.621,948,pops=74.8108;pushes=74.8097;returned=0;rotations=0,pops=474;pushes=474;returned=0;rotations=0,42,100000,10000,0
+team,W3,stl_topic_avl,UNSUB,294,1.67007,24,1.28231,19,0,0,0.190476,4,pops=0;pushes=0;returned=0;rotations=0,pops=0;pushes=0;returned=0;rotations=0,42,100000,10000,0

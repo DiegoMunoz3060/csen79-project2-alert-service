@@ -79,6 +79,18 @@ TEST_CASE("quiet mode prints only STATS lines") {
     CHECK(out.find("STATS prices:") != std::string::npos);
 }
 
+TEST_CASE("quiet INBOX still executes bounded-inbox reads") {
+    team::StlAlertService::M1CounterService svc(2, true);
+    std::ostringstream sink;
+    svc.execute(team::parse_command("SUB alice news"), sink);
+    svc.execute(team::parse_command("PUB news m1"), sink);
+    svc.execute(team::parse_command("PUB news m2"), sink);
+    svc.execute(team::parse_command("PUB news m3"), sink);
+    svc.reset_stats();
+    svc.execute(team::parse_command("INBOX alice"), sink);
+    CHECK(svc.inbox_stats().visits == 2);
+}
+
 TEST_CASE("inbox retains only last K alerts while history keeps all") {
     const std::string script =
         "SUB alice news\n"

@@ -123,9 +123,12 @@ namespace customTrie {
         }
         vector<T*>& subscribers = nodes_[id]->subscribers;
         for (size_t i = 0; i < subscribers.size(); ++i) {
+            KIT_COUNT(subscriber_stats_, visits);
+            KIT_COUNT(subscriber_stats_, comparisons);
             if (subscribers[i] == &subscriber) {
                 subscribers[i] = subscribers[subscribers.size() - 1]; // fill the gap with the last subscriber
                 subscribers.pop_back();
+                KIT_COUNT(subscriber_stats_, moves);
                 return true;
             }
         }

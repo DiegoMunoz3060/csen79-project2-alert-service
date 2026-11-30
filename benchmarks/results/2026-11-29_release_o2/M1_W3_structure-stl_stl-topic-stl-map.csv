@@ -1,0 +1,7 @@
+team,workload,impl,command,count,comparisons_avg,comparisons_max,visits_avg,visits_max,allocations_avg,allocations_max,moves_avg,moves_max,extra_avg,extra_max,seed,subscriptions,events,pending_deliveries
+team,W3,stl,HISTORY,117,0,0,0,0,0,0,0,0,pops=0;pushes=0;returned=0,pops=0;pushes=0;returned=0,42,100000,10000,0
+team,W3,stl,INBOX,94,0,0,0.787234,1,0,0,0,0,pops=0;pushes=0;returned=0,pops=0;pushes=0;returned=0,42,100000,10000,0
+team,W3,stl,PRICE,8549,238.528,1065871,27.6511,118901,0,0,15.4406,67332,pops=0;pushes=0;returned=10.3452,pops=0;pushes=0;returned=45113,42,100000,10000,0
+team,W3,stl,SUB,100000,32.1519,68,1,1,0.56263,1,0.00598,1,pushes=0.00598,pushes=1,42,100000,10000,0
+team,W3,stl,TICK,946,0,0,75.8108,475,0,0,149.621,948,pops=74.8108;pushes=74.8097;returned=0,pops=474;pushes=474;returned=0,42,100000,10000,0
+team,W3,stl,UNSUB,294,1.63946,26,0.29932,5,0,0,0.176871,4,pops=0;pushes=0;returned=0,pops=0;pushes=0;returned=0,42,100000,10000,0

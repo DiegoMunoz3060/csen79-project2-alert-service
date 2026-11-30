@@ -277,10 +277,79 @@ def write_m3(rows):
     (OUT / "m3_single-swap-comparisons.svg").write_text("\n".join(parts), encoding="utf-8")
 
 
+def write_m4(rows):
+    workloads = ("M4_PRICE", "M4_TOPIC", "M4_INBOX", "M4_SCHEDULER")
+    implementations = ("main", "trie_sorted", "trie_stl_price",
+                       "stl_topic_avl", "alt", "stl")
+    selected = {
+        (row["workload"], row["impl"]): float(row["ns_per_op"])
+        for row in rows
+        if row["workload"] in workloads
+        and row["operation"] == "events"
+    }
+    if not selected:
+        return
+
+    width, height = 1700, 920
+    panel_width = 390
+    panel_height = 620
+    panel_top = 220
+    panel_xs = (55, 470, 885, 1300)
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">',
+        '<rect width="100%" height="100%" fill="white"/>',
+        f'<text x="{width/2}" y="38" text-anchor="middle" font-family="sans-serif" font-size="24">M4 split worst-case workloads - median ns per timed event</text>',
+        f'<text x="{width/2}" y="68" text-anchor="middle" font-family="sans-serif" font-size="14">N = 100k where applicable; 10k timed events; Release -O2; median of 5 runs</text>',
+    ]
+
+    for panel_x, workload in zip(panel_xs, workloads):
+        local = [(impl, selected[(workload, impl)])
+                 for impl in implementations
+                 if (workload, impl) in selected]
+        if not local:
+            continue
+        maximum = max(value for _, value in local)
+        plot_x = panel_x + 55
+        plot_width = 300
+        plot_bottom = panel_top + panel_height
+        tick_count = 5
+        step = (math.ceil(maximum / tick_count) // 10**(max(0, len(str(maximum // tick_count)) - 2))) * 10**(max(0, len(str(maximum // tick_count)) - 2))
+        step = step if step > 0 else maximum / tick_count
+        top = step * tick_count
+
+        def py(value):
+            return plot_bottom - value / top * panel_height
+
+        parts.append(f'<text x="{panel_x+panel_width/2}" y="135" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold">{workload}</text>')
+        parts.append(f'<rect x="{plot_x}" y="{panel_top}" width="{plot_width}" height="{panel_height}" fill="white" stroke="#444"/>')
+        for i in range(tick_count + 1):
+            tick = i * step
+            y = py(tick)
+            parts.append(f'<line x1="{plot_x}" y1="{y:.1f}" x2="{plot_x+plot_width}" y2="{y:.1f}" stroke="#d9d9d9"/>')
+            parts.append(f'<text x="{plot_x-8}" y="{y+4:.1f}" text-anchor="end" font-family="sans-serif" font-size="10">{tick:,.0f}</text>')
+
+        slot = plot_width / len(local)
+        bar_width = min(38, slot * 0.58)
+        for i, (impl, value) in enumerate(local):
+            cx = plot_x + (i + 0.5) * slot
+            y = py(value)
+            bar_height = plot_bottom - y
+            parts.append(f'<rect x="{cx-bar_width/2:.1f}" y="{y:.1f}" width="{bar_width}" height="{bar_height:.1f}" fill="{COLORS[impl]}"/>')
+            parts.append(f'<text x="{cx:.1f}" y="{y-7:.1f}" text-anchor="middle" font-family="sans-serif" font-size="9">{value:,.0f}</text>')
+            label_y = plot_bottom + 18
+            parts.append(f'<text x="{cx:.1f}" y="{label_y:.1f}" transform="rotate(45 {cx:.1f} {label_y:.1f})" text-anchor="start" font-family="sans-serif" font-size="9">{impl}</text>')
+        parts.append(f'<text x="{panel_x+panel_width/2:.1f}" y="875" text-anchor="middle" font-family="sans-serif" font-size="11">Configuration</text>')
+
+    parts.append("</svg>")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "m4_worst-case-comparisons.svg").write_text("\n".join(parts), encoding="utf-8")
+
+
 def main():
     rows = read_rows()
     write_m2(rows)
     write_m3(rows)
+    write_m4(rows)
     print(f"read {len(rows)} benchmark rows")
     print(f"plots written to {OUT}")
 

@@ -2,7 +2,7 @@
 // Generates deterministic Project 2 workloads (W1, W2, W3, M4).
 //
 // Usage:
-//   generator --workload W1|W2|W3|M4|PENDING [--subs 100000] [--events 10000]
+//   generator --workload W1|W2|W3|M4|M4_PRICE|M4_TOPIC|M4_INBOX|M4_SCHEDULER|PENDING
 //             [--seed 42] [--output path.txt]
 
 #include <cstdio>
@@ -50,8 +50,10 @@ GenConfig parse_args(int argc, char** argv) {
     }
     if (cfg.workload != "W1" && cfg.workload != "W2" &&
         cfg.workload != "W3" && cfg.workload != "M4" &&
+        cfg.workload != "M4_PRICE" && cfg.workload != "M4_TOPIC" &&
+        cfg.workload != "M4_INBOX" && cfg.workload != "M4_SCHEDULER" &&
         cfg.workload != "PENDING") {
-        std::cerr << "workload must be W1, W2, W3, M4, or PENDING\n";
+        std::cerr << "invalid workload\n";
         std::exit(2);
     }
     if (cfg.subs < 0 || cfg.events < 0) {
@@ -66,47 +68,48 @@ std::string user_name(long long u) {
     return "u" + std::to_string(u);
 }
 
-// M4 worst-case workload:
-// 1. Strictly ascending price thresholds on items/phones/item0 (degrades unbalanced BSTs to O(N)).
-// 2. Crowded topic news/crowd with front-to-back UNSUB (exposes O(N) vector/list scans and shifts).
-// 3. Repeated PUB flood to news/flood (overflows inbox capacity K to expose O(K) front-erase shifts).
-
-void generate_m4(const GenConfig& cfg, kit::Rng& rng, std::string& out) {
-    const bool has_flood = cfg.subs >= 1;
-    const long long remaining = has_flood ? (cfg.subs - 1) : 0;
-    const long long price_subs = remaining / 2;
-    const long long crowd_subs = remaining - price_subs;
-
-    // Phase 1: All leading SUB commands.
-    for (long long i = 0; i < price_subs; ++i) {
-        long long threshold = 10001 + i;  // strictly ascending cents
+void generate_m4_price(const GenConfig& cfg, std::string& out) {
+    const long long minimum = 10001;
+    const long long maximum = minimum + cfg.subs - 1;
+    for (long long i = 0; i < cfg.subs; ++i) {
+        const long long threshold = maximum - i;
         out += "SUB " + user_name(i) + " items/phones/item0 below " +
                kit::cents(threshold) + "\n";
     }
-    for (long long i = 0; i < crowd_subs; ++i) {
+    for (long long e = 0; e < cfg.events; ++e) {
+        const long long unsub = e;
+        if (unsub >= cfg.subs) break;
+        out += "UNSUB " + user_name(cfg.subs - 1 - unsub) +
+               " items/phones/item0\n";
+    }
+}
+
+void generate_m4_topic(const GenConfig& cfg, std::string& out) {
+    for (long long i = 0; i < cfg.subs; ++i) {
         out += "SUB " + user_name(i) + " news/crowd\n";
     }
-    if (has_flood) {
-        out += "SUB " + user_name(0) + " news/flood\n";
+    for (long long i = 0; i < cfg.events && i < cfg.subs; ++i) {
+        out += "UNSUB " + user_name(i) + " news/crowd\n";
     }
+}
 
-    // Phase 2: Adversarial event stream.
-    long long cur_price = 10001 + price_subs;
-    long long unsub_idx = 0;
-
+void generate_m4_inbox(const GenConfig& cfg, std::string& out) {
+    out += "SUB u0 news/inbox\n";
     for (long long e = 0; e < cfg.events; ++e) {
-        double r = rng.uniform();
-        if (r < 0.40) {
-            if (cur_price > 100) --cur_price;
-            out += "PRICE items/phones/item0 " + kit::cents(cur_price) + "\n";
-        } else if (r < 0.70) {
-            out += "PUB news/flood m" + std::to_string(e) + "\n";
-        } else if (r < 0.95 && unsub_idx < crowd_subs) {
-            out += "UNSUB " + user_name(unsub_idx) + " news/crowd\n";
-            ++unsub_idx;
+        if (e % 10 == 0) {
+            out += "INBOX u0\n";
         } else {
-            out += "INBOX " + user_name(0) + "\n";
+            out += "PUB news/inbox m" + std::to_string(e) + "\n";
         }
+    }
+}
+
+void generate_m4_scheduler(const GenConfig& cfg, std::string& out) {
+    for (long long i = 0; i < cfg.subs; ++i) {
+        out += "SUB " + user_name(i) + " news/scheduled every 1\n";
+    }
+    for (long long e = 0; e < cfg.events; ++e) {
+        out += "TICK 60\n";
     }
 }
 //what is this based on? where in the pdf? can we make this up? do the examples include these? 
@@ -245,8 +248,14 @@ int main(int argc, char** argv) {
     std::string out;
     out.reserve(static_cast<std::size_t>(cfg.subs + cfg.events) * 40);
 
-    if (cfg.workload == "M4") {
-        generate_m4(cfg, rng, out);
+    if (cfg.workload == "M4" || cfg.workload == "M4_PRICE") {
+        generate_m4_price(cfg, out);
+    } else if (cfg.workload == "M4_TOPIC") {
+        generate_m4_topic(cfg, out);
+    } else if (cfg.workload == "M4_INBOX") {
+        generate_m4_inbox(cfg, out);
+    } else if (cfg.workload == "M4_SCHEDULER") {
+        generate_m4_scheduler(cfg, out);
     } else if (cfg.workload == "PENDING") {
         generate_pending(cfg, out);
     } else {

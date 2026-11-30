@@ -105,10 +105,37 @@ add_dependencies(generate_workloads
 
 add_custom_target(workload_m4_100k
   COMMAND $<TARGET_FILE:benchmark_generator>
-          --workload M4 --subs 100000 --events 10000 --seed 42
-          --output "${ALERT_WORKLOAD_DIR}/m4_100k.txt"
+          --workload M4_PRICE --subs 100000 --events 10000 --seed 42
+          --output "${ALERT_WORKLOAD_DIR}/m4_price_100k.txt"
   DEPENDS benchmark_generator
-  COMMENT "Generating M4 worst-case workload"
+  COMMENT "Generating M4 descending-price worst-case workload"
+  VERBATIM
+)
+
+add_custom_target(workload_m4_topic_100k
+  COMMAND $<TARGET_FILE:benchmark_generator>
+          --workload M4_TOPIC --subs 100000 --events 10000 --seed 42
+          --output "${ALERT_WORKLOAD_DIR}/m4_topic_100k.txt"
+  DEPENDS benchmark_generator
+  COMMENT "Generating M4 crowded-topic worst-case workload"
+  VERBATIM
+)
+
+add_custom_target(workload_m4_inbox_100k
+  COMMAND $<TARGET_FILE:benchmark_generator>
+          --workload M4_INBOX --subs 100000 --events 10000 --seed 42
+          --output "${ALERT_WORKLOAD_DIR}/m4_inbox_100k.txt"
+  DEPENDS benchmark_generator
+  COMMENT "Generating M4 inbox worst-case workload"
+  VERBATIM
+)
+
+add_custom_target(workload_m4_scheduler_100k
+  COMMAND $<TARGET_FILE:benchmark_generator>
+          --workload M4_SCHEDULER --subs 100000 --events 10000 --seed 42
+          --output "${ALERT_WORKLOAD_DIR}/m4_scheduler_100k.txt"
+  DEPENDS benchmark_generator
+  COMMENT "Generating M4 scheduler worst-case workload"
   VERBATIM
 )
 

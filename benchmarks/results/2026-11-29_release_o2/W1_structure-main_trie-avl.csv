@@ -1,0 +1,6 @@
+team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,comparisons,visits,allocations,moves,extra,build_flags,seed,subscriptions,events,pending_deliveries
+team,alerts,W1,main,1000,events,5,301875,301.875,927,1939,0,9729,candidates=4991;pops=419;pushes=418;returned=51;rotations=18,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000,1000,0
+team,alerts,W1,main,1000,events,5,3.27579e+06,3275.79,7242,11362,0,91207,candidates=44838;pops=5348;pushes=5348;returned=550;rotations=112,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,10000,1000,0
+team,alerts,W1,main,1000,events,5,6.43406e+07,64340.6,67620,103904,0,947519,candidates=429682;pops=53059;pushes=53059;returned=5355;rotations=221,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,1000,0
+team,alerts,W1,main,1000,events,5,1.22016e+09,1.22016e+06,680899,1067483,0,17507820,candidates=4351440;pops=554353;pushes=554353;returned=53331;rotations=255,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,1000000,1000,0
+team,alerts,W1,main,110000,replay,5,6.27916e+08,5708.32,442477,964470,5224,9643917,candidates=4388920;pops=502831;pushes=507135;returned=11365;rotations=4222,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000,0

@@ -1,0 +1,2 @@
+team,project,workload,impl,n,operation,runs,median_ns,ns_per_op,comparisons,visits,allocations,moves,extra,build_flags,seed,subscriptions,events,pending_deliveries
+team,alerts,M4_PRICE,stl,10000,events,5,1.80704e+06,180.704,202551,20000,0,0,,Release -O2 -Wall -Wextra sanitize=OFF counters=ON,42,100000,10000,0

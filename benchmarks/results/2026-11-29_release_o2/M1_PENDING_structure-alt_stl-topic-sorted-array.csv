@@ -1,0 +1,4 @@
+team,workload,impl,command,count,comparisons_avg,comparisons_max,visits_avg,visits_max,allocations_avg,allocations_max,moves_avg,moves_max,extra_avg,extra_max,seed,subscriptions,events,pending_deliveries
+team,PENDING,alt,PUB,1,0,0,1,1,0,0,0,0,candidates=100000;pushes=0,candidates=100000;pushes=0,42,100000,2,100000
+team,PENDING,alt,SUB,100000,0,0,1,1,0,0,1,1,pushes=1,pushes=1,42,100000,2,100000
+team,PENDING,alt,TICK,1,0,0,100001,100001,0,0,300000,300000,candidates=0;pops=100000;pushes=100000,candidates=0;pops=100000;pushes=100000,42,100000,2,100000

@@ -50,7 +50,7 @@ Operation mixes are derived directly from the starter kit's seeded workload gene
 | **W1 (Realistic)** | ~15% (~15,000) `below` thresholds across 250 Zipf-distributed items (~60 avg/item, hotter items up to a few thousand) | 70% `PUB`, 15% `PRICE` (~1,500), 10% `TICK`, 3% `UNSUB`, 2% `INBOX`/`HISTORY` | Moderate tree sizes; mixed updates and range queries across many items |
 | **W2 (Hot Topic)** | 50% of users on `news/world`; ~15% of remaining subs are `below` thresholds | Same event mix as W1 (plus hot `news/world/s0` `PUB`s) | Light-to-moderate load on price index |
 | **W3 (Price Storm)** | **95% (~95,000)** `below` thresholds on a **single item** (`items/phones/item0`), thresholds uniform in `$100.00`–`$999.99` (`10,000`–`99,999` cents) | **80% (~8,000)** step-by-step `PRICE` drops on `item0` (`1`–`20` cents each from `$1000.00`), 5% other `PRICE`, 10% `TICK`, **3% (~300)** `UNSUB`, 2% `INBOX`/`HISTORY` | **Primary bottleneck:** ~95,000 thresholds in one index with thousands of narrow downward range queries and live `UNSUB`s |
-| **M4 (Worst Case)** | `N = 100,000` `below` thresholds on one item inserted in **strictly decreasing** (or strictly increasing) price order, followed by `PRICE` drops and `UNSUB`s | Targeted adversarial sequence | Maximizes element shifting in sorted arrays ($O(N^2)$) and breaks unbalanced BSTs, testing whether AVL stays $O(\log m)$ |
+| **M4 (Worst Case)** | Separate price, topic, inbox, and scheduler cases. Price: `N = 100,000` descending thresholds on one item followed by front `UNSUB`s. Topic: 100,000 subscribers on one topic followed by ordered removals. | Targeted adversarial sequences | Maximizes sorted-array shifts and trie linear scans while allowing AVL and `std::map` to demonstrate balanced behavior |
 
 ### Expected W3 Tree Shape (`N = 100,000`)
 In **W3**, ~95,000 thresholds on `items/phones/item0` are drawn uniformly from $R = 90{,}000$ integer-cent values (`10000` to `99999`):
@@ -147,7 +147,7 @@ Using $m \approx 58{,}680$ distinct thresholds on `item0` and $k \approx 6.8$ cr
   $$\sum_{i=0}^{99{,}999} i \approx \mathbf{5.0 \times 10^9} \text{ entry moves } (O(N^2))$$
 - **AVL Tree (`main`):** Self-balances on every insert, maintaining height $\le 24$:
   $$\approx 100{,}000 \times 16.6 \approx \mathbf{1.66 \times 10^6} \text{ comparisons } (O(N \log N))$$
-- **Predicted Ratio (`alt` / `main`) on M4:** **~3,000x** fewer dominant operations (**100x+** wall-clock speedup).
+- **Predicted Ratio (`alt` / `main`) on M4:** The sorted array performs $O(N^2)$ shifts while the AVL performs $O(N \log N)$ work.
 
 ---
 
