@@ -2,13 +2,14 @@
 #define CUSTOM_TRIE_TRIE_H
 
 #include "hashtable.h"
+#include "unordered_segment_index.h"
 #include "vector.h"
 
 namespace customTrie {
 
 using std::size_t;
 
-    template <typename T>
+    template <typename T, template <typename> class ChildIndex = hashtable>
     class trie {
 
         public:
@@ -29,7 +30,7 @@ using std::size_t;
 
         private:
             struct node {
-                hashtable<size_t> children; 
+                ChildIndex<size_t> children;
                 vector<T*> subscribers; // non-owning references to subscribers
             };
             node** nodes_;

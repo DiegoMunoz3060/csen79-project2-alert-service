@@ -1,11 +1,12 @@
 BUILD_DIR ?= build
+M3_HASH_RUN_DIR ?= benchmarks/results/$(shell date +%F)_m3_trie-child-index
 ifeq ($(shell command -v cmake 2>/dev/null),)
 CMAKE ?= /Applications/CMake.app/Contents/bin/cmake
 else
 CMAKE ?= cmake
 endif
 
-.PHONY: build test bench clean
+.PHONY: build test bench bench-m3-hashtable clean
 
 build:
 	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Release
@@ -39,6 +40,21 @@ bench: build
 	python3 benchmarks/plot_metrics.py
 	python3 benchmarks/organize_results.py --validate-only
 	python3 benchmarks/organize_results.py
+
+bench-m3-hashtable: build
+	@for workload in W1 W2 W3; do \
+		input=workloads/m3_$$(echo $$workload | tr A-Z a-z)_100k.txt; \
+		test -f "$$input" || { echo "missing M3 input: $$input" >&2; exit 1; }; \
+	done
+	@test ! -e "$(M3_HASH_RUN_DIR)" || { echo "results directory already exists: $(M3_HASH_RUN_DIR)" >&2; exit 1; }
+	@mkdir -p "$(M3_HASH_RUN_DIR)"
+	@for workload in W1 W2 W3; do \
+		input=workloads/m3_$$(echo $$workload | tr A-Z a-z)_100k.txt; \
+		for impl in main trie_unordered_child; do \
+			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl $$impl --input $$input --csv "$(M3_HASH_RUN_DIR)/all-results.csv" --runs 5 --op replay --timing-only --seed 42 --subscriptions 100000 --events 10000 >/dev/null || exit 1; \
+		done; \
+	done
+	python3 benchmarks/plot_m3_hash_table.py --input "$(M3_HASH_RUN_DIR)/all-results.csv" --output-dir "$(M3_HASH_RUN_DIR)"
 
 clean:
 	rm -rf $(BUILD_DIR)

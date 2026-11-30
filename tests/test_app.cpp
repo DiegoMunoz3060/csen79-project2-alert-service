@@ -153,7 +153,7 @@ TEST_CASE("topic prefix respects slash boundaries and most-specific mode wins") 
 
 TEST_CASE("main, alt, and stl implementations produce identical output on p2_demo and price storms") {
     auto run_all = [](const std::string& input) {
-        std::ostringstream out_main, out_alt, out_stl;
+        std::ostringstream out_main, out_alt, out_stl, out_trie_unordered;
         {
             std::istringstream in(input);
             team::MainAlertService svc(10, false);
@@ -169,8 +169,14 @@ TEST_CASE("main, alt, and stl implementations produce identical output on p2_dem
             team::StlAlertService svc(10, false);
             svc.run_stream(in, out_stl);
         }
+        {
+            std::istringstream in(input);
+            team::TrieUnorderedChildAVLAlertService svc(10, false);
+            svc.run_stream(in, out_trie_unordered);
+        }
         CHECK(strip_stats(out_main.str()) == strip_stats(out_stl.str()));
         CHECK(strip_stats(out_alt.str()) == strip_stats(out_stl.str()));
+        CHECK(strip_stats(out_main.str()) == strip_stats(out_trie_unordered.str()));
     };
 
     std::ifstream demo_file("samples/p2_demo.txt");

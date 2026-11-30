@@ -104,7 +104,7 @@ HarnessConfig parse_args(int argc, char** argv) {
     }
     if (cfg.impl != "main" && cfg.impl != "alt" && cfg.impl != "stl" &&
         cfg.impl != "trie_sorted" && cfg.impl != "trie_stl_price" &&
-        cfg.impl != "stl_topic_avl") {
+        cfg.impl != "stl_topic_avl" && cfg.impl != "trie_unordered_child") {
         std::cerr << "invalid --impl configuration\n";
         std::exit(2);
     }
@@ -254,7 +254,8 @@ MemoryEstimate collect_memory(const PreparsedInput& input) {
 
 void write_m1(const HarnessConfig& cfg,
               const std::map<std::string, CommandCounts>& counts) {
-    std::string path = "benchmarks/raw_csv/m1_operations.csv";
+    std::string path =
+        (std::filesystem::path(cfg.csv_path).parent_path() / "m1_operations.csv").string();
     std::ofstream out(path, std::ios::app);
     if (out.tellp() == 0) {
         out << "team,workload,impl,command,count,comparisons_avg,comparisons_max,"
@@ -298,7 +299,8 @@ void write_m1(const HarnessConfig& cfg,
 }
 
 void write_m5(const HarnessConfig& cfg, const MemoryEstimate& memory) {
-    std::string path = "benchmarks/raw_csv/m5_memory.csv";
+    std::string path =
+        (std::filesystem::path(cfg.csv_path).parent_path() / "m5_memory.csv").string();
     std::ofstream out(path, std::ios::app);
     if (out.tellp() == 0) {
         out << "team,workload,impl,topic_elements,topic_estimated_bytes,topic_bytes_per_element,"
@@ -316,8 +318,7 @@ void write_m5(const HarnessConfig& cfg, const MemoryEstimate& memory) {
         << cfg.pending_deliveries << '\n';
 }
 
-void write_machine_info() {
-    std::string path = "benchmarks/raw_csv/machine.csv";
+void write_machine_info(const std::string& path) {
     std::ifstream probe(path);
     if (probe.good() && probe.peek() != std::ifstream::traits_type::eof()) {
         return;
@@ -355,8 +356,10 @@ using namespace kit;
 
 int main(int argc, char** argv) {
     HarnessConfig cfg = parse_args(argc, argv);
-    std::filesystem::create_directories("benchmarks/raw_csv");
-    write_machine_info();
+    const std::filesystem::path output_dir =
+        std::filesystem::path(cfg.csv_path).parent_path();
+    std::filesystem::create_directories(output_dir.empty() ? "." : output_dir);
+    write_machine_info((output_dir / "machine.csv").string());
 
     // Parse the entire input before any timed setup or replay.
     PreparsedInput input = load_and_preparse(cfg.input_path);
@@ -410,6 +413,14 @@ int main(int argc, char** argv) {
             m1_counts = collect_m1<team::TrieStlPriceAlertService::M1CounterService>(
                 cfg, input, 0);
             memory = collect_memory<team::TrieStlPriceAlertService>(input);
+        }
+    } else if (cfg.impl == "trie_unordered_child") {
+        median = run_service<team::TrieUnorderedChildAVLAlertService>(
+            cfg, input, timed_begin, one_run_counters);
+        if (!cfg.timing_only) {
+            m1_counts = collect_m1<team::TrieUnorderedChildAVLAlertService::M1CounterService>(
+                cfg, input, 0);
+            memory = collect_memory<team::TrieUnorderedChildAVLAlertService>(input);
         }
     } else {
         median = run_service<team::StlTopicAVLAlertService>(

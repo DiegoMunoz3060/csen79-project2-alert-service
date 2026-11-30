@@ -32,6 +32,10 @@ void check_topic_store() {
 
 TEST_CASE("Topic store implementations match prefixes and report memory estimates") {
     SUBCASE("hand-built trie") { check_topic_store<team::TrieTopicStore<>>(); }
+    SUBCASE("trie with std::unordered_map child index") {
+        check_topic_store<team::TrieTopicStore<
+            std::uint64_t, customTrie::unordered_segment_index>>();
+    }
     SUBCASE("STL topic store") { check_topic_store<team::StlTopicStore<>>(); }
 }
 

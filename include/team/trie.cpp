@@ -8,8 +8,8 @@ namespace customTrie {
     using std::size_t;
 
     // Adds a node and returns its stable ID.
-    template <typename T>
-    size_t trie<T>::addNode() {
+    template <typename T, template <typename> class ChildIndex>
+    size_t trie<T, ChildIndex>::addNode() {
         if (size_ == cap_) {
             size_t cap = cap_ ? cap_ * 2 : 8; // double the pointer array, or start with 8 slots
             node** tempNodes = new node*[cap];
@@ -25,8 +25,8 @@ namespace customTrie {
     }
 
     // Checks that a path has no empty segments.
-    template <typename T>
-    bool trie<T>::valid(const char* path) {
+    template <typename T, template <typename> class ChildIndex>
+    bool trie<T, ChildIndex>::valid(const char* path) {
         if (!path || !*path || *path == '/') { // reject null, empty, or leading-empty paths
             return false;
         }
@@ -38,16 +38,16 @@ namespace customTrie {
         return true;
     }
 
-    template <typename T>
-    trie<T>::trie() {
+    template <typename T, template <typename> class ChildIndex>
+    trie<T, ChildIndex>::trie() {
         nodes_ = nullptr;
         size_ = 0;
         cap_ = 0;
         addNode(); // node 0 is the root
     }
 
-    template <typename T>
-    trie<T>::~trie() {
+    template <typename T, template <typename> class ChildIndex>
+    trie<T, ChildIndex>::~trie() {
         for (size_t i = 0; i < size_; ++i) {
             delete nodes_[i];
         }
@@ -55,8 +55,8 @@ namespace customTrie {
     }
 
     // Finds an existing topic and writes its node ID if found.
-    template <typename T>
-    bool trie<T>::findTopic(const char* path, size_t& result) const {
+    template <typename T, template <typename> class ChildIndex>
+    bool trie<T, ChildIndex>::findTopic(const char* path, size_t& result) const {
         if (!valid(path)) {
             return false;
         }
@@ -77,8 +77,8 @@ namespace customTrie {
     }
 
     // Finds or creates each segment of a valid path and returns the final node ID.
-    template <typename T>
-    size_t trie<T>::ensureTopic(const char* path) {
+    template <typename T, template <typename> class ChildIndex>
+    size_t trie<T, ChildIndex>::ensureTopic(const char* path) {
         size_t id = 0;
         const char* part = path;
         for (const char* p = path;; ++p) {
@@ -99,14 +99,25 @@ namespace customTrie {
     }
 
     // The caller must ensure this subscriber is not already registered here.
-    template <typename T>
-    void trie<T>::addSubscription(size_t id, T& subscriber) {
-        nodes_[id]->subscribers.push_back(&subscriber);
+    // template <typename T>
+    // void trie<T>::addSubscription(size_t id, T& subscriber) {
+    //     nodes_[id]->subscribers.push_back(&subscriber);
+    // // Adds a subscriber to a node unless the same object is already present.
+    template <typename T, template <typename> class ChildIndex>
+    void trie<T, ChildIndex>::addSubscription(size_t id, T& subscriber) {
+        // vector<T*>& subscribers = nodes_[id]->subscribers;
+        // for (size_t i = 0; i < subscribers.size(); ++i) {
+        //     if (subscribers[i] == &subscriber) {
+        //         return;
+        //     }
+        // }
+        // subscribers.push_back(&subscriber);
+        nodes_[id]->subscribers.push_back(&subscriber); // from commit 7578ed0592ca6dfcdc1808cf5aa27b4d5634bf51
     }
 
     // Removes a subscriber from a node and returns whether it was found.
-    template <typename T>
-    bool trie<T>::removeSubscription(size_t id, const T& subscriber) {
+    template <typename T, template <typename> class ChildIndex>
+    bool trie<T, ChildIndex>::removeSubscription(size_t id, const T& subscriber) {
         if (id >= size_) {
             return false;
         }
@@ -122,8 +133,8 @@ namespace customTrie {
     }
 
     // Appends subscriber references from each existing prefix of a path.
-    template <typename T>
-    void trie<T>::visitMatches(const char* path, vector<T*>& subscribers) const {
+    template <typename T, template <typename> class ChildIndex>
+    void trie<T, ChildIndex>::visitMatches(const char* path, vector<T*>& subscribers) const {
         if (!valid(path)) {
             return;
         }
@@ -146,13 +157,13 @@ namespace customTrie {
         }
     }
 
-    template <typename T>
-    size_t trie<T>::nodeCount() const {
+    template <typename T, template <typename> class ChildIndex>
+    size_t trie<T, ChildIndex>::nodeCount() const {
         return size_;
     }
 
-    template <typename T>
-    size_t trie<T>::memoryBytesEstimate() const {
+    template <typename T, template <typename> class ChildIndex>
+    size_t trie<T, ChildIndex>::memoryBytesEstimate() const {
         size_t bytes = cap_ * sizeof(node*);
         for (size_t i = 0; i < size_; ++i) {
             bytes += sizeof(node);

@@ -15,7 +15,8 @@ namespace team {
 // Adapter wrapping Structures Lead's customTrie::trie<T> behind AlertService's
 // TopicStore interface. Stores SubHandle slots in a std::deque so pointers held
 // inside customTrie::trie never invalidate on growth.
-template <class SubId = std::uint64_t>
+template <class SubId = std::uint64_t,
+          template <typename> class ChildIndex = customTrie::hashtable>
 class TrieTopicStore {
 public:
     TrieTopicStore() = default;
@@ -105,7 +106,7 @@ private:
     // `trie_` is destroyed before the SubHandle objects its raw pointers refer to.
     std::deque<SubHandle> handles_;
     std::unordered_map<SubId, SubHandle*> by_sub_id_;
-    customTrie::trie<SubHandle> trie_;
+    customTrie::trie<SubHandle, ChildIndex> trie_;
     mutable customTrie::vector<SubHandle*> match_buf_;
     std::size_t total_subscribers_ = 0;
     mutable kit::Counters stats_;

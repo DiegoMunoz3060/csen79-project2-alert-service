@@ -609,6 +609,12 @@ using MainAlertService = AlertService<
     StlDeliveryScheduler,
     StlBoundedInbox<AlertRecord>>;
 
+using TrieUnorderedChildAVLAlertService = AlertService<
+    TrieTopicStore<std::uint64_t, customTrie::unordered_segment_index>,
+    PriceThresholdAVL<std::int64_t, std::uint64_t>,
+    StlDeliveryScheduler,
+    StlBoundedInbox<AlertRecord>>;
+
 using AltAlertService = AlertService<
     StlTopicStore<std::uint64_t>,
     SortedThresholdArray<std::int64_t, std::uint64_t>,
