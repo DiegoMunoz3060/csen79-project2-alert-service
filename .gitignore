@@ -3,3 +3,4 @@ build-*/
 .cache/
 .vscode/
 .DS_Store
+docs/code_walkthrough.md

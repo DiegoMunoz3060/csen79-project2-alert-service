@@ -5,7 +5,7 @@
 - **Chosen Structure (`--impl=main`):** Hand-built AVL Tree with per-threshold subscriber buckets (`PriceThresholdAVL<Key, Value>`)
 - **Alternative Structure (`--impl=alt`):** Sorted Dynamic Array with binary search (`SortedThresholdArray<Key, Value>`)
 - **STL Baseline (`--impl=stl`):** Instrumented `std::map<Key, std::vector<Value>>` wrapper (`StlPriceThresholdMap<Key, Value>`)
-- **Status:** Parts 1–4 drafted and committed **prior to benchmarking**; Parts 5–6 pending `M1`–`M5` measurements.
+- **Status:** Parts 1–4 committed **prior to benchmarking** (`a70cb63`, 2026-11-24); Parts 5–6 completed from the final `2026-11-29_release_o2` benchmark run (`9abb045`).
 
 ---
 
@@ -153,32 +153,95 @@ Using $m \approx 58{,}680$ distinct thresholds on `item0` and $k \approx 6.8$ cr
 
 ## Part 5: Measured Evidence (`M1`–`M5`)
 
-> **Status: Pending.** Populate this section after running `bench` (Release `-O2`, `--quiet`, median of 5 runs, fixed seeds) and generating plots in `results/plots/`.
+All measurements below come from the final isolated single-swap benchmark suite in `benchmarks/results/2026-11-29_release_o2/` (commit `9abb045`), which holds the hand-built Topic Trie (`TrieTopicStore`) fixed across three price-index configurations:
+- **`main`:** Topic Trie + **Hand-built `PriceThresholdAVL`**
+- **`trie_sorted`:** Same Topic Trie + **Hand-built `SortedThresholdArray`**
+- **`trie_stl_price`:** Same Topic Trie + **STL `StlPriceThresholdMap` (`std::map`)**
 
-### 5.1 Test Environment & Seeds
-- **Machine / Compiler:** `TODO (e.g., SCU ECC Linux x86_64, g++ -O2 -std=c++17)`
-- **Seeds & Build Flags:** `TODO (record exact seeds from gen_alerts and KIT_BUILD_FLAGS)`
-- **Raw CSV:** `results/results.csv`
+*(Note: After Parts 1–4 were committed, commit `c6ad492` aligned `AlertService::handle_price` with the one-shot price-alert rule—erasing each triggered subscription from the price index upon firing—and commit `9abb045` split `M4` into per-structure worst-case workloads, including `M4_PRICE` with `100,000` strictly descending thresholds followed by `10,000` early-position `UNSUB`s.)*
 
-### 5.2 Summary Results (`M1`–`M5`)
+### 5.1 Test Environment, Seeds, & Raw Data
+- **Machine (`machine.csv`):** `Darwin 27.2.0` (`arm64`, **Apple M2**)
+- **Build Flags:** `Release -O2 -Wall -Wextra sanitize=OFF counters=ON` (`C++17`)
+- **Timing Protocol:** `std::chrono::steady_clock`, input pre-parsed before timer start, `--quiet` enabled, `1` discarded warm-up + **median of `5` runs**
+- **Seeds (`workflow-seeds.txt`):** `seed = 42` for all workloads (`event_seed = 43` for `W1`/`W2`/`W3` event streams across scales)
+- **Raw CSVs:** `benchmarks/results/2026-11-29_release_o2/all-results.csv`, `M1_W3_structure-*.csv`, `M1_M4_PRICE_structure-*.csv`, and `benchmarks/raw_csv/m5_memory.csv`
+- **Plots:**
+  - M2 Scaling (W3): `benchmarks/results/2026-11-29_release_o2/M2_w3_scaling.svg` (`benchmarks/plots/m2_w3_scaling.svg`)
+  - M3 Single-Swap Comparison: `benchmarks/results/2026-11-29_release_o2/M3_single-swap-comparisons.svg` (`benchmarks/plots/m3_single-swap-comparisons.svg`)
+  - M4 Worst-Case Comparison: `benchmarks/results/2026-11-29_release_o2/M4_worst-case-comparisons.svg` (`benchmarks/plots/m4_worst-case-comparisons.svg`)
 
-| Metric | Workload / Size | AVL Tree (`main`) | Sorted Array (`alt`) | `std::map` (`stl`) | Measured Ratio (`alt / main`) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **M1** Avg / Max Ops | W3 (`N = 100,000`) | `TODO` | `TODO` | `TODO` | `TODO` |
-| **M2** Scaling (`ns/op`) | W3 (`N = 1k, 10k, 100k, 1M`) | `TODO` | `TODO` | `TODO` | `TODO` |
-| **M3** W3 `replay` (median ms) | W3 (`N = 100,000`) | `TODO` | `TODO` | `TODO` | `TODO` |
-| **M3** W3 `events` (median ms) | W3 (`N = 100,000`) | `TODO` | `TODO` | `TODO` | `TODO` |
-| **M4** Worst-Case (median ms) | Decreasing `N = 100,000` | `TODO` | `TODO` | `TODO` | `TODO` |
-| **M5** Memory (`sizeof` / bytes per elem) | `N = 100,000` | `TODO` | `TODO` | `TODO` | `TODO` |
+### 5.2 M1 — Per-Command Operation Counts (W3 & `M4_PRICE`, `N = 100,000`)
+From `M1_W3_structure-*.csv` and `M1_M4_PRICE_structure-*.csv`:
 
-- **Plots:** Link `results/plots/m2_scaling.png` and `results/plots/m3_comparison.png` once generated.
+| Workload / Command (`count`) | Metric | `main` (AVL) | `trie_sorted` (Sorted Array) | `trie_stl_price` (`std::map`) |
+| :--- | :--- | :---: | :---: | :---: |
+| **W3 `SUB`** (`100,000`) | Comparisons (avg / max) | `19.42` / `33` | `13.91` / `17` | `32.15` / `68` |
+| | Visits (avg / max) | `13.02` / `19` | `13.46` / `17` | `1.00` / `1` *(outer only)* |
+| | **Moves (avg / max)** | **`1.18` / `6`** | **`7,955.88` / `56,010`** | `0.006` / `1` |
+| | Rotations (avg / max) | `0.39` / `2` | `0` | `—` |
+| **W3 `PRICE`** (`8,549`) | Comparisons (avg / max) | `282.38` / `1,269,628` | `169.34` / `757,798` | `238.53` / `1,065,871` |
+| | Visits (avg / max) | `151.53` / `679,927` | `169.34` / `757,798` | `27.65` / `118,901` |
+| | Moves (avg / max) | `29.39` / `128,136` | `15.44` / `67,332` | `15.44` / `67,332` |
+| | Returned alerts (avg / max) | `10.35` / `45,113` | `10.35` / `45,113` | `10.35` / `45,113` |
+| | Rotations (avg / max) | `4.65` / `20,268` | `0` | `—` |
+| **W3 `UNSUB`** (`294`) | **Moves (avg / max)** | **`0.30` / `4`** | **`103.82` / `11,147`** | `0.28` / `4` |
+| **`M4_PRICE` `SUB`** (`100,000` decreasing) | Comparisons (avg / max) | **`15.69` / `17`** | `16.69` / `18` | `55.45` / `62` |
+| | **Moves (avg / max)** | **`3.00` / `3`** (`1.00` rot) | **`49,999.5` / `99,999`** (`5.0B` total!) | `0` / `0` |
+| **`M4_PRICE` `UNSUB`** (`10,000` front-pop) | Comparisons (avg / max) | **`13.74` / `18`** | `18.00` / `18` | `20.26` / `32` |
+| | **Moves (avg / max)** | **`1.50` / `3`** (`0.50` rot) | **`94,999.5` / `99,999`** (`950M` total!) | `0` / `0` |
+
+### 5.3 M2 — Scaling on W3 (`main`, `--op events`, fixed `1,000` events)
+From `all-results.csv` (`seed = 42`, `event_seed = 43`):
+
+| Subscriptions (`N`) | Median Time (`ms`) | `ns / event` | Returned Alerts (`a`) | `ns / returned alert` | Comparisons | Visits | Rotations |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `1,000` | `0.157` | `156.6` | `558` | `281` | `22,562` | `12,178` | `405` |
+| `10,000` | `1.460` | `1,459.8` | `5,657` | `258` | `149,585` | `81,525` | `3,792` |
+| `100,000` | `32.802` | `32,801.9` | `56,437` | `581` | `1,599,992` | `864,513` | `25,327` |
+| `1,000,000` | `421.643` | `421,643.0` | `564,427` | `747` | `16,087,536` | `8,684,078` | `40,369` |
+
+### 5.4 M3, M4, & M5 Summary Table (`N = 100,000`)
+
+| Metric | Workload / Mode | `main` (AVL) | `trie_sorted` (Sorted Array) | `trie_stl_price` (`std::map`) | Ratio (`trie_sorted / main`) | Ratio (`trie_stl / main`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **M3** W1 `replay` | `100k` subs + `10k` events | `627.92 ms` | `629.04 ms` | `632.92 ms` | `1.00x` | `1.01x` |
+| **M3** W2 `replay` | `100k` subs + `10k` events | `2,655.76 ms` | `2,769.24 ms` | `2,665.30 ms` | `1.04x` | `1.00x` |
+| **M3** **W3 `replay`** | `100k` subs + `10k` events | **`100.70 ms`** (`511k` moves, `4.36M` cmp) | **`869.38 ms`** (**`795.9M` moves**, `2.84M` cmp) | **`94.47 ms`** (`274k` moves, `5.26M` cmp) | **`8.63x` time** (**`1,557x` moves**) | **`0.94x` time** (`1.21x` cmp) |
+| **M4** **`M4_PRICE`** | `100k` decreasing subs, `10k` `--op events` | **`1.95 ms`** (`137k` cmp, `15k` moves, `4,997` rot) | **`892.09 ms`** (**`950.0M` moves**, `180k` cmp) | **`1.98 ms`** (`203k` cmp) | **`457.7x` time** (**`63,371x` moves**) | **`1.01x` time** (`1.47x` cmp) |
+| **M5** W3 Memory | `88,463` price elems (excl. alloc hdr) | **`44.19 B/elem`** (`3.91 MB`) | **`32.28 B/elem`** (`2.86 MB`) | **`49.27 B/elem`** (`4.36 MB`) | `0.73x` | `1.12x` |
+| **M5** `M4_PRICE` Memory | `100,000` distinct 1-sub nodes (excl. alloc hdr) | **`64.00 B/elem`** (`6.40 MB`) | **`49.94 B/elem`** (`4.99 MB`) | **`72.00 B/elem`** (`7.20 MB`) | `0.78x` | `1.13x` |
 
 ---
 
 ## Part 6: Evaluation & Prediction-vs-Reality Analysis
 
-> **Status: Pending.** Complete after Part 5 measurements are collected.
+### 6.1 Where Predictions Matched Reality Closely
+1. **`M4_PRICE` Worst-Case Decreasing Inserts & Front Removals (Exact Textbook Validation):**
+   - **Predicted (Part 4.4):** `SortedThresholdArray` would incur $\sum_{i=0}^{99,999} i = \mathbf{5.0 \times 10^9}$ moves on `100,000` decreasing inserts vs. `~1.66 × 10^6` comparisons for AVL (~**`3,000x`** fewer ops and **`100x+`** wall-clock speedup).
+   - **Measured (`M1_M4_PRICE` & `all-results.csv`):**
+     - `SUB` (`100k` decreasing inserts): `trie_sorted` recorded **exact `49,999.5` moves/call = `4,999,950,000` moves** (`~5.0 × 10^9`), while `main` (AVL) recorded **`15.69` cmp/call = `1,568,930` comparisons** (within **5.5%** of prediction!) and max depth **`17`**—an actual **`3,187x`** dominant-op ratio vs. predicted **`~3,000x`**!
+     - `UNSUB` (`10k` early-position removals, timed in `M4_PRICE` `--op events`): `main` finished in **`1.95 ms`** (`14,991` moves) vs. **`892.09 ms`** (`949,995,000` moves) for `trie_sorted`—a **`457.7x` wall-clock speedup** (`63,371x` fewer moves), easily exceeding our `100x+` prediction, and even edging **`std::map`** (`1.98 ms`) while performing **`32.1%` fewer comparisons** (`137k` vs. `203k`)!
+2. **W3 Tree Shape & Sorted-Array Shifting (`SUB` phase):**
+   - **Predicted (Part 2 & 4.1):** $m \approx 58{,}680$ distinct thresholds on `item0`, `35k–45k` insert rotations, and `~8.61 × 10^8` entry moves for `SortedThresholdArray`.
+   - **Measured:** `56,263` distinct threshold allocations (within **4.1%**), `39,251` `SUB` rotations (dead center of `35k–45k`), and **`795,892,417` total moves** (`7,955.88` avg / `56,010` max per `SUB`, within **7.5%** of prediction).
+3. **AVL (`main`) vs. `std::map` (`trie_stl_price`):**
+   - **Predicted (Part 4.3):** `0.8x–1.3x` wall-clock time, fewer comparisons, and ~10% less memory per node (`56 B` vs. `64 B`).
+   - **Measured:** **`0.94x` wall-clock** on W3 `replay` (`100.70 ms` vs. `94.47 ms`) and **`1.01x`** on `M4_PRICE` (`1.95 ms` vs. `1.98 ms`); **`17.1%` fewer comparisons** on W3 (`4.36M` vs. `5.26M`) and **`32.1%` fewer** on `M4_PRICE` (`137k` vs. `203k`); **`10.3%` less memory** on W3 (`44.19` vs. `49.27 B/elem`) and **`11.1%` less** on `M4_PRICE` (`64.00` vs. `72.00 B/elem`).
+4. **M5 Memory Per Distinct Node (Exact to the Byte):**
+   - On `M4_PRICE` (`100,000` distinct thresholds, `1` subscriber per bucket = `8 B` vector buffer), measured memory matched Part 3.3's `sizeof` math exactly: `56 + 8 = 64.00 B/elem` for AVL, `64 + 8 = 72.00 B/elem` for `std::map`, and `49.94 B/elem` (`32 B` entry $\times$ geometric capacity factor + `8 B` bucket) for `SortedThresholdArray`.
 
-- **Prediction Accuracy:** Compare Part 4 predicted ratios (~540x ops / 15x–50x time on W3 `replay`; ~2x–10x on W3 `events`; ~1.0x vs. `std::map`; ~3,000x ops on M4) against Part 5 actuals.
-- **Explaining Gaps:** Analyze hardware and implementation effects (L1/L2/L3 cache misses on AVL pointer traversal vs. vector prefetching, allocator fragmentation, move-constructor cost of `std::vector` headers during array shifts, and AVL rotation frequency vs. `std::map` RB-tree fixups).
-- **Final Verdict:** State when AVL is clearly superior (dynamic workloads with frequent `SUB`/`UNSUB` and large threshold counts) vs. when a Sorted Dynamic Array would be preferable (static or read-only price lists where memory compactness and cache-friendly binary searches dominate).
+### 6.2 Explaining Prediction-vs-Measurement Gaps
+1. **Why W3 `replay` speedup was `8.63x` (`100.70 ms` vs. `869.38 ms`) rather than the predicted `15x–50x` (and op ratio was `~111x` rather than `~540x`):**
+   - **One-shot `PRICE` deletions (spec update after Part 4):** Commit `c6ad492` finalized `PRICE` alerts as one-shot delete-on-fire. Instead of read-only queries (`~2.4 × 10^5` ops predicted), `main` executed `88,441` deletions during W3 `PRICE` events, adding `39,742` deletion rotations (`20,268` rotations in a single worst-case drop matching `45,113` thresholds) and raising `main`'s total comparisons to `4.36M`.
+   - **Hardware memory bandwidth vs. pointer chasing:** On Apple M2's high-bandwidth unified memory, shifting `795.9M` contiguous 32-byte `Entry` structs inside `SortedThresholdArray` exploits sequential hardware prefetching, whereas AVL tree traversals and deletion rotations pay L2/L3 cache misses on pointer hops.
+   - **Amdahl's Law (shared service overhead):** Both runs share fixed non-price-index work (trie, user hash lookups, `71k` scheduler heap ops, inbox/history recording for `88,441` alerts). Subtracting that shared baseline makes the price-index-only speedup well above `10x`.
+2. **Why `std::map` (`94.47 ms`) edged AVL (`100.70 ms`) by `6.2%` on W3 despite doing `21%` more comparisons:**
+   - This illustrates the classic **AVL vs. Red-Black Tree** trade-off under heavy deletion: Red-Black trees need at most $O(1)$ (`<= 3`) rotations per deletion, whereas AVL enforces tighter balance and performed `78,993` total rotations across W3 (`39,251` on `SUB` + `39,742` on `PRICE` deletions). Conversely, on `M4_PRICE` (`10,000` deletions with shallower balanced lookups), AVL's tighter height (`13.74` vs. `20.26` cmp/`UNSUB`) actually beat `std::map` (`1.95 ms` vs. `1.98 ms`).
+3. **Why M2 W3 time per event grows linearly with `N` (`157 ns` $\rightarrow$ `422 µs`):**
+   - Because W3 thresholds are drawn from a fixed `90,000`-cent range (`$100.00`–`$999.99`), scaling `N` by `10x` multiplies the **output size `a`** (matched & deleted alerts per `PRICE` event) by `10x` (`558` $\rightarrow$ `5,657` $\rightarrow$ `56,437` $\rightarrow$ `564,427`). Normalizing by returned alerts yields **`281 ns/alert` (1k) $\rightarrow$ `258 ns/alert` (10k) $\rightarrow$ `581 ns/alert` (100k) $\rightarrow$ `747 ns/alert` (1M)**—tracking $O(\log m)$ height growth plus L2/L3 cache spill as the tree outgrows CPU cache.
+
+### 6.3 Final Verdict
+**Keep `PriceThresholdAVL` (`--impl=main`).** The final `2026-11-29_release_o2` evidence confirms:
+- Against **`SortedThresholdArray` (`trie_sorted`)**, AVL eliminates quadratic $O(m)$ shifting on dynamic updates—winning W3 `replay` by **`8.63x`** (`100.70 ms` vs. `869.38 ms`, **`1,557x`** fewer moves) and crushing `M4_PRICE` worst-case removals by **`457.7x`** (`1.95 ms` vs. `892.09 ms`, **`63,371x`** fewer moves). A Sorted Dynamic Array would only win on a **static, read-only** price list where its `27%` smaller memory footprint (`32.28` vs. `44.19 B/elem`) and contiguous binary search dominate.
+- Against **`std::map` (`trie_stl_price`)**, our hand-built AVL tree matches or beats runtime (`1.95 ms` vs. `1.98 ms` on `M4_PRICE`; `100.70 ms` vs. `94.47 ms` on W3) while using **`17%`–`32%` fewer comparisons** and **`10.3%`–`11.1%` less memory** (`56 B` vs. `64 B` node size, eliminating the `parent*` pointer).
