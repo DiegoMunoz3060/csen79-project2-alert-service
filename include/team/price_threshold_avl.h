@@ -156,8 +156,8 @@ private:
         y->left = t2;
         update_height(y);
         update_height(x);
-        KIT_COUNT_N(stats_, moves, 3);
-        KIT_COUNT_EXTRA(stats_, "rotations");
+        KIT_PRICE_COUNT_N(stats_, moves, 3);
+        KIT_PRICE_COUNT_EXTRA(stats_, "rotations");
         return x;
     }
 
@@ -168,8 +168,8 @@ private:
         x->right = t2;
         update_height(x);
         update_height(y);
-        KIT_COUNT_N(stats_, moves, 3);
-        KIT_COUNT_EXTRA(stats_, "rotations");
+        KIT_PRICE_COUNT_N(stats_, moves, 3);
+        KIT_PRICE_COUNT_EXTRA(stats_, "rotations");
         return y;
     }
 
@@ -197,18 +197,18 @@ private:
 
     Node* insert_impl(Node* cur, const Key& threshold, const Value& sub_id) {
         if (!cur) {
-            KIT_COUNT(stats_, allocations);
+            KIT_PRICE_COUNT(stats_, allocations);
             ++node_count_;
             ++total_subscribers_;
             return new Node(threshold, sub_id);
         }
-        KIT_COUNT(stats_, visits);
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, visits);
+        KIT_PRICE_COUNT(stats_, comparisons);
         if (threshold < cur->threshold) {
             cur->left = insert_impl(cur->left, threshold, sub_id);
             return rebalance(cur);
         }
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, comparisons);
         if (cur->threshold < threshold) {
             cur->right = insert_impl(cur->right, threshold, sub_id);
             return rebalance(cur);
@@ -222,7 +222,7 @@ private:
     // Detaches the minimum node in `cur`'s subtree without deleting it,
     // rebalancing the remaining subtree on the way back up.
     Node* extract_min(Node* cur, Node*& min_node) {
-        KIT_COUNT(stats_, visits);
+        KIT_PRICE_COUNT(stats_, visits);
         if (!cur->left) {
             min_node = cur;
             return cur->right;
@@ -235,13 +235,13 @@ private:
         if (!cur) {
             return nullptr;
         }
-        KIT_COUNT(stats_, visits);
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, visits);
+        KIT_PRICE_COUNT(stats_, comparisons);
         if (threshold < cur->threshold) {
             cur->left = erase_impl(cur->left, threshold, sub_id, removed);
             return removed ? rebalance(cur) : cur;
         }
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, comparisons);
         if (cur->threshold < threshold) {
             cur->right = erase_impl(cur->right, threshold, sub_id, removed);
             return removed ? rebalance(cur) : cur;
@@ -250,10 +250,10 @@ private:
         // Found matching threshold node: locate sub_id in bucket.
         auto& bucket = cur->subscribers;
         for (std::size_t i = 0; i < bucket.size(); ++i) {
-            KIT_COUNT(stats_, visits);
+            KIT_PRICE_COUNT(stats_, visits);
             if (bucket[i] == sub_id) {
                 if (i + 1 < bucket.size()) {
-                    KIT_COUNT_N(stats_, moves, bucket.size() - i - 1);
+                    KIT_PRICE_COUNT_N(stats_, moves, bucket.size() - i - 1);
                 }
                 bucket.erase(bucket.begin() + static_cast<std::ptrdiff_t>(i));
                 --total_subscribers_;
@@ -278,7 +278,7 @@ private:
         cur->right = extract_min(cur->right, succ);
         cur->threshold = std::move(succ->threshold);
         cur->subscribers = std::move(succ->subscribers);
-        KIT_COUNT_N(stats_, moves, 2);
+        KIT_PRICE_COUNT_N(stats_, moves, 2);
         delete succ;
         --node_count_;
         return rebalance(cur);
@@ -292,22 +292,22 @@ private:
         if (!node) {
             return;
         }
-        KIT_COUNT(stats_, visits);
+        KIT_PRICE_COUNT(stats_, visits);
 
         // Right subtree has keys > node->threshold; only visit if node->threshold < old_price.
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, comparisons);
         bool lt_old = (node->threshold < old_price);
         if (lt_old) {
             visit_crossed_impl(node->right, new_price, old_price, visitor);
         }
 
         // Current node and left subtree only matter if node->threshold > new_price.
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, comparisons);
         bool gt_new = (new_price < node->threshold);
         if (gt_new) {
             bool le_old = lt_old;
             if (!le_old) {
-                KIT_COUNT(stats_, comparisons);
+                KIT_PRICE_COUNT(stats_, comparisons);
                 le_old = !(old_price < node->threshold);
             }
             if (le_old) {

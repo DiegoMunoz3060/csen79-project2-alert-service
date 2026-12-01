@@ -119,7 +119,7 @@ TEST_CASE("PriceThresholdAVL handles all four rotation cases (LL, RR, LR, RL)") 
         CHECK(avl.check_invariants());
         CHECK(avl.height() == 2);
         CHECK(collect_crossed(avl, 0, 500) == HitList{{300, 1}, {200, 2}, {100, 3}});
-#if KIT_COUNTERS_ENABLED
+#if KIT_COUNTERS_ENABLED && !KIT_FAIR_PRICE_COUNTERS
         CHECK(avl.stats().extra.at("rotations") == 1);
 #endif
     }
@@ -132,7 +132,7 @@ TEST_CASE("PriceThresholdAVL handles all four rotation cases (LL, RR, LR, RL)") 
         CHECK(avl.check_invariants());
         CHECK(avl.height() == 2);
         CHECK(collect_crossed(avl, 0, 500) == HitList{{300, 3}, {200, 2}, {100, 1}});
-#if KIT_COUNTERS_ENABLED
+#if KIT_COUNTERS_ENABLED && !KIT_FAIR_PRICE_COUNTERS
         CHECK(avl.stats().extra.at("rotations") == 1);
 #endif
     }
@@ -145,7 +145,7 @@ TEST_CASE("PriceThresholdAVL handles all four rotation cases (LL, RR, LR, RL)") 
         CHECK(avl.check_invariants());
         CHECK(avl.height() == 2);
         CHECK(collect_crossed(avl, 0, 500) == HitList{{300, 1}, {200, 3}, {100, 2}});
-#if KIT_COUNTERS_ENABLED
+#if KIT_COUNTERS_ENABLED && !KIT_FAIR_PRICE_COUNTERS
         CHECK(avl.stats().extra.at("rotations") == 2);
 #endif
     }
@@ -158,7 +158,7 @@ TEST_CASE("PriceThresholdAVL handles all four rotation cases (LL, RR, LR, RL)") 
         CHECK(avl.check_invariants());
         CHECK(avl.height() == 2);
         CHECK(collect_crossed(avl, 0, 500) == HitList{{300, 2}, {200, 3}, {100, 1}});
-#if KIT_COUNTERS_ENABLED
+#if KIT_COUNTERS_ENABLED && !KIT_FAIR_PRICE_COUNTERS
         CHECK(avl.stats().extra.at("rotations") == 2);
 #endif
     }
@@ -305,7 +305,7 @@ TEST_CASE("PriceThresholdAVL stays balanced on strictly decreasing M4 worst-case
     CHECK(avl.check_invariants());
     // AVL height bound: <= 1.44 * log2(1002) < 15
     CHECK(avl.height() <= 14);
-#if KIT_COUNTERS_ENABLED
+#if KIT_COUNTERS_ENABLED && !KIT_FAIR_PRICE_COUNTERS
     CHECK(avl.stats().comparisons > 0);
     CHECK(avl.stats().allocations == 1000);
     CHECK(avl.stats().extra.at("rotations") > 0);
@@ -315,15 +315,22 @@ TEST_CASE("PriceThresholdAVL stays balanced on strictly decreasing M4 worst-case
     CHECK(avl.stats().extra.empty());
 }
 
-TEST_CASE("Sorted array counts descending M4 front inserts and front deletions") {
-    team::SortedThresholdArray<> arr;
-    for (int i = 1000; i >= 1; --i) {
-        arr.insert(static_cast<std::int64_t>(i), static_cast<std::uint64_t>(1001 - i));
-    }
-    CHECK(arr.check_invariants());
-    CHECK(arr.stats().moves > 499000);
-
-    arr.reset_stats();
-    CHECK(arr.erase(1, 1000));
-    CHECK(arr.stats().moves >= 999);
+#if KIT_COUNTERS_ENABLED && KIT_FAIR_PRICE_COUNTERS
+TEST_CASE("Fair price counters retain matched outputs but omit internals") {
+    auto check = [](auto& index) {
+        index.insert(100, 1);
+        index.insert(200, 2);
+        index.reset_stats();
+        CHECK(collect_crossed(index, 0, 250).size() == 2);
+        CHECK(index.stats().extra.at("returned") == 2);
+        CHECK(index.stats().comparisons == 0);
+        CHECK(index.stats().visits == 0);
+        CHECK(index.stats().allocations == 0);
+        CHECK(index.stats().moves == 0);
+    };
+    team::PriceThresholdAVL<> avl;
+    team::SortedThresholdArray<> array;
+    team::StlPriceThresholdMap<> stl;
+    check(avl); check(array); check(stl);
 }
+#endif

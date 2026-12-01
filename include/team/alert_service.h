@@ -168,6 +168,9 @@ public:
         return total;
     }
 
+    std::size_t child_index_bytes_estimate() const { return topics_.child_index_bytes_estimate(); }
+    std::size_t child_index_entries() const { return topics_.child_index_entries(); }
+
     std::size_t topic_memory_bytes_estimate() const {
         return topics_.memory_bytes_estimate();
     }

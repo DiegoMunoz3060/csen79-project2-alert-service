@@ -22,7 +22,7 @@ public:
 
         bool operator()(const Key& a, const Key& b) const {
             if (stats) {
-                KIT_COUNT(*stats, comparisons);
+                KIT_PRICE_COUNT(*stats, comparisons);
             }
             return a < b;
         }
@@ -53,10 +53,10 @@ public:
     StlPriceThresholdMap& operator=(StlPriceThresholdMap&& other) noexcept = default;
 
     bool insert(const Key& threshold, const Value& sub_id) {
-        KIT_COUNT(*stats_, visits);
+        KIT_PRICE_COUNT(*stats_, visits);
         auto it = tree_.find(threshold);
         if (it == tree_.end()) {
-            KIT_COUNT(*stats_, allocations);
+            KIT_PRICE_COUNT(*stats_, allocations);
             tree_.emplace(threshold, std::vector<Value>{sub_id});
             ++total_subscribers_;
             return true;
@@ -67,17 +67,17 @@ public:
     }
 
     bool erase(const Key& threshold, const Value& sub_id) {
-        KIT_COUNT(*stats_, visits);
+        KIT_PRICE_COUNT(*stats_, visits);
         auto it = tree_.find(threshold);
         if (it == tree_.end()) {
             return false;
         }
         auto& bucket = it->second;
         for (std::size_t i = 0; i < bucket.size(); ++i) {
-            KIT_COUNT(*stats_, visits);
+            KIT_PRICE_COUNT(*stats_, visits);
             if (bucket[i] == sub_id) {
                 if (i + 1 < bucket.size()) {
-                    KIT_COUNT_N(*stats_, moves, bucket.size() - i - 1);
+                    KIT_PRICE_COUNT_N(*stats_, moves, bucket.size() - i - 1);
                 }
                 bucket.erase(bucket.begin() + static_cast<std::ptrdiff_t>(i));
                 --total_subscribers_;
@@ -100,8 +100,8 @@ public:
         auto it = tree_.upper_bound(old_price);
         while (it != tree_.begin()) {
             --it;
-            KIT_COUNT(*stats_, visits);
-            KIT_COUNT(*stats_, comparisons);
+            KIT_PRICE_COUNT(*stats_, visits);
+            KIT_PRICE_COUNT(*stats_, comparisons);
             if (!(new_price < it->first)) {
                 break;
             }

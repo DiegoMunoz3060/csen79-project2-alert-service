@@ -25,20 +25,20 @@ public:
     bool insert(const Key& threshold, const Value& sub_id) {
         std::size_t idx = lower_bound_index(threshold);
         if (idx < entries_.size()) {
-            KIT_COUNT(stats_, comparisons);
+            KIT_PRICE_COUNT(stats_, comparisons);
             if (!(threshold < entries_[idx].threshold) && !(entries_[idx].threshold < threshold)) {
-                KIT_COUNT(stats_, visits);
+                KIT_PRICE_COUNT(stats_, visits);
                 entries_[idx].subscribers.push_back(sub_id);
                 ++total_subscribers_;
                 return true;
             }
         }
         if (entries_.size() == entries_.capacity()) {
-            KIT_COUNT(stats_, allocations);
+            KIT_PRICE_COUNT(stats_, allocations);
         }
         std::size_t shifted = entries_.size() - idx;
         if (shifted > 0) {
-            KIT_COUNT_N(stats_, moves, shifted);
+            KIT_PRICE_COUNT_N(stats_, moves, shifted);
         }
         entries_.emplace(entries_.begin() + static_cast<std::ptrdiff_t>(idx), threshold, sub_id);
         ++total_subscribers_;
@@ -50,23 +50,23 @@ public:
         if (idx >= entries_.size()) {
             return false;
         }
-        KIT_COUNT(stats_, comparisons);
+        KIT_PRICE_COUNT(stats_, comparisons);
         if (threshold < entries_[idx].threshold || entries_[idx].threshold < threshold) {
             return false;
         }
         auto& bucket = entries_[idx].subscribers;
         for (std::size_t i = 0; i < bucket.size(); ++i) {
-            KIT_COUNT(stats_, visits);
+            KIT_PRICE_COUNT(stats_, visits);
             if (bucket[i] == sub_id) {
                 if (i + 1 < bucket.size()) {
-                    KIT_COUNT_N(stats_, moves, bucket.size() - i - 1);
+                    KIT_PRICE_COUNT_N(stats_, moves, bucket.size() - i - 1);
                 }
                 bucket.erase(bucket.begin() + static_cast<std::ptrdiff_t>(i));
                 --total_subscribers_;
                 if (bucket.empty()) {
                     std::size_t shifted = entries_.size() - idx - 1;
                     if (shifted > 0) {
-                        KIT_COUNT_N(stats_, moves, shifted);
+                        KIT_PRICE_COUNT_N(stats_, moves, shifted);
                     }
                     entries_.erase(entries_.begin() + static_cast<std::ptrdiff_t>(idx));
                 }
@@ -86,8 +86,8 @@ public:
         std::size_t idx = upper_bound_index(old_price);
         while (idx > 0) {
             --idx;
-            KIT_COUNT(stats_, visits);
-            KIT_COUNT(stats_, comparisons);
+            KIT_PRICE_COUNT(stats_, visits);
+            KIT_PRICE_COUNT(stats_, comparisons);
             if (!(new_price < entries_[idx].threshold)) {
                 break;
             }
@@ -134,8 +134,8 @@ private:
         std::size_t hi = entries_.size();
         while (lo < hi) {
             std::size_t mid = lo + (hi - lo) / 2;
-            KIT_COUNT(stats_, visits);
-            KIT_COUNT(stats_, comparisons);
+            KIT_PRICE_COUNT(stats_, visits);
+            KIT_PRICE_COUNT(stats_, comparisons);
             if (entries_[mid].threshold < key) {
                 lo = mid + 1;
             } else {
@@ -150,8 +150,8 @@ private:
         std::size_t hi = entries_.size();
         while (lo < hi) {
             std::size_t mid = lo + (hi - lo) / 2;
-            KIT_COUNT(stats_, visits);
-            KIT_COUNT(stats_, comparisons);
+            KIT_PRICE_COUNT(stats_, visits);
+            KIT_PRICE_COUNT(stats_, comparisons);
             if (!(key < entries_[mid].threshold)) {
                 lo = mid + 1;
             } else {

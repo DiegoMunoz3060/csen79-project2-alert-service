@@ -1,0 +1,3 @@
+# Preserve benchmark inputs byte-for-byte for SHA-256 verification.
+workloads/*.txt -text -diff
+benchmarks/results/*/inputs/*.txt -text -diff

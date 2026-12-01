@@ -71,7 +71,7 @@ namespace customTrie {
                 KIT_COUNT(stats_, visits);
                 KIT_COUNT_EXTRA(stats_, "segment_lookups");
                 if (!nodes_[id]->children.find(
-                        part, static_cast<size_t>(p - part), id, &stats_)) { // follow each path segment
+                        part, static_cast<size_t>(p - part), id, nullptr)) { // follow each path segment
                     return false;
                 }
                 if (!*p) {
@@ -94,9 +94,9 @@ namespace customTrie {
                 size_t len = static_cast<size_t>(p - part);
                 KIT_COUNT(stats_, visits);
                 KIT_COUNT_EXTRA(stats_, "segment_lookups");
-                if (!nodes_[id]->children.find(part, len, next, &stats_)) { // create missing segments as we go
+                if (!nodes_[id]->children.find(part, len, next, nullptr)) { // create missing segments as we go
                     next = addNode();
-                    nodes_[id]->children.insert(part, len, next, &stats_);
+                    nodes_[id]->children.insert(part, len, next, nullptr);
                     KIT_COUNT_EXTRA(stats_, "child_entries_created");
                 }
                 id = next;
@@ -158,7 +158,7 @@ namespace customTrie {
                 KIT_COUNT(stats_, visits);
                 KIT_COUNT_EXTRA(stats_, "segment_lookups");
                 if (!nodes_[id]->children.find(
-                        part, static_cast<size_t>(p - part), id, &stats_)) {
+                        part, static_cast<size_t>(p - part), id, nullptr)) {
                     return;
                 }
                 const vector<T*>& subs = nodes_[id]->subscribers; // collect subscribers at each existing prefix
@@ -194,6 +194,21 @@ namespace customTrie {
             bytes += nodes_[i]->subscribers.capacity() * sizeof(T*);
         }
         return bytes;
+    }
+
+    template <typename T, template <typename> class ChildIndex>
+    size_t trie<T, ChildIndex>::childIndexBytesEstimate() const {
+        size_t bytes = 0;
+        for (size_t i = 0; i < size_; ++i)
+            bytes += sizeof(ChildIndex<size_t>) + nodes_[i]->children.structural_bytes_estimate();
+        return bytes;
+    }
+
+    template <typename T, template <typename> class ChildIndex>
+    size_t trie<T, ChildIndex>::childIndexEntries() const {
+        size_t count = 0;
+        for (size_t i = 0; i < size_; ++i) count += nodes_[i]->children.size();
+        return count;
     }
 
 }

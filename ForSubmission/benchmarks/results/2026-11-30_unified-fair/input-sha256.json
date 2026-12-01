@@ -1,0 +1,21 @@
+{
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m3_w1_100k.txt": "aa37104d6488d2385fb08dcc9a91e7238a4fda625222816c1e4b34d658e50897",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m3_w2_100k.txt": "9fbb0ca96692b15b767d77f09310aeb1a7e9ba82b0819b75b9cf8313ef9df80d",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m3_w3_100k.txt": "08f209df312520bdc2cc792fd40cbebbb339e188ef07b73ceeffb25218838510",
+  "E:\\Coding\\CSEN79\\Final Project\\benchmarks\\results\\2026-11-30_unified-fair\\inputs\\m4_topic.txt": "6113151506f7cf86e0c1ae8095629449239cba461e56c672339c8d91243f1bb1",
+  "E:\\Coding\\CSEN79\\Final Project\\benchmarks\\results\\2026-11-30_unified-fair\\inputs\\m4_price.txt": "9c89015ff8502f7b88af35427bc2bbe6af0ad298c017a18709f3d193afd9e427",
+  "E:\\Coding\\CSEN79\\Final Project\\benchmarks\\results\\2026-11-30_unified-fair\\inputs\\m4_price_build.txt": "579011a93fae57562d41a42737f3fb9d74ef4c97cf19e4ead7b364c1f9c962b8",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w1_1k.txt": "afa8346634260aef5acc56ea7cb46b9a431fd0b84fda17354b56d1bef810f038",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w1_10k.txt": "44919c990072374a746409ec5548242561d8e142e96d6579b64e48095f903448",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w1_100k.txt": "845fffe7bdae7beb741218529694e1cd6b9a7799f0c582609e2d8f25790f1ea9",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w1_1m.txt": "31830f8969f3c692cbcaef07ae52430a4ed5244ffd5faff30162046551e36241",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w2_1k.txt": "0f351811d257c0dcf91ce551340f12e34ccae39b5a7798841c32f88cedf7c744",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w2_10k.txt": "03e0c9cbba297cb624ac9b4d4917f82a0cf298d9ee0541c084d4b2d5478527a1",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w2_100k.txt": "038ce8cd71eb31b690afc82a503061daaf98a9e81da8c10dfbe82cf14d6fafd7",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w2_1m.txt": "01584018fd4c1476c34913efa8fa92ccd4f319eac25fce0a237fcb024f8b8a87",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w3_1k.txt": "fd2b0359f44a7f9bdb33fb10e72072a7728ca5cf7033a3635486cd7c39709042",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w3_10k.txt": "d2e1a2580b38501c48278f00a07a5b43841bfe14a6c03c8f3a90de16c43b8855",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w3_100k.txt": "c28709b513ce74e68dc8c9146ee60901d15c026e86e1c3d539d03ba65422c7f3",
+  "E:\\Coding\\CSEN79\\Final Project\\workloads\\m2_fixed_w3_1m.txt": "252c84901d4a4b6ac72ec6a902e434d65dc4be837a5e1a840b4fe7b1e66ad0eb",
+  "E:\\Coding\\CSEN79\\Final Project\\benchmarks\\results\\2026-11-30_unified-fair\\inputs\\m4_hash.txt": "cedc3491cfc4f8462db95afa224f10bf9521fe193e5c333d124716a99f48d1ab"
+}

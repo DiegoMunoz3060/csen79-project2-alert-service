@@ -1,118 +1,34 @@
-# Team project starter kit
+# CSEN 79 Project 2: Subscription Alert Service
 
-This kit sets up the build, testing, timing, and test data, so you can spend the week on
-your design. It contains no data structures and no application code. Choosing and building
-those is the assignment.
+This directory contains the submission snapshot with the quiet-INBOX fix and the benchmark rerun. See [submission status](SUBMISSION_STATUS.md) for the remaining leak-check and team-material requirements.
 
-## What's here
+## Build and test
 
-| Path | What it is |
-| --- | --- |
-| `CMakeLists.txt` | Builds your app, your tests, and the workload generators |
-| `include/kit/counters.h` | `kit::Counters` and the `KIT_COUNT` macros for operation counts |
-| `include/kit/bench.h` | `kit::median_ns` for timing, `kit::read_lines` for loading input, `kit::CsvWriter` for results |
-| `tests/` | doctest runner plus tests for the kit, which show the testing style to use |
-| `tools/` | `gen_orderbook` and `gen_alerts`, the seeded workload generators (W1 to W3) |
-| `samples/` | A demo script and its exact expected output for each project |
-| `docs/OUTPUT_FORMAT.md` | The exact command and output format your app must follow |
-| `src/` | Your application goes here, starting with `src/main.cpp` |
-| `third_party/doctest/` | The doctest single-header test framework (MIT license) |
+Requires CMake 3.16 or later and a C++17 compiler. The default Release configuration uses `-O2 -Wall -Wextra`.
 
-Put each of your data structures in its own header under `include/`, for example
-`include/team/my_structure.h`, so both the app and the tests can include it.
-
-## Build
-
-You need a C++17 compiler and CMake 3.16 or later.
-
-```
-cmake -S . -B build              # optimized Release build, counters on
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-./build/tests                    # run unit tests
+ctest --test-dir build --output-on-failure
 ```
 
-Other builds:
+## Run and swap implementations
 
-```
-cmake -S . -B build-asan -DSANITIZE=ON      # AddressSanitizer + UBSan, for the leak check
-cmake -S . -B build-fast -DCOUNTERS=OFF     # counters compiled away, for pure timings
-```
-
-Hand in the output of `./build-asan/tests` and a run of your app under `build-asan`
-showing no errors.
-
-## Generate workloads
-
-```
-./build/gen_orderbook --workload W1 --n 100000 --seed 42 > w1_100k.txt
-./build/gen_alerts    --workload W2 --subs 100000 --events 10000 --seed 42 --output workloads/w2_100k.txt
+```sh
+./build/app --impl=main demo/demo_script.in
+./build/app --impl=alt demo/demo_script.in
+./build/app --impl=stl demo/demo_script.in
 ```
 
-For the recorded alert workload matrix, build the generator and create all W1, W2,
-and W3 files with:
+The input can instead be supplied on standard input. `--quiet` suppresses normal output while retaining STATS; `--inbox K` sets inbox capacity. `main` uses the custom topic and price structures, `alt` selects the alternative implementation, and `stl` uses the STL baseline. The example script contains price drops, scheduled deliveries, and STATS. See `demo/demo_expected.txt` for the expected non-STATS output.
 
-```
-cmake --build build --target generate_workloads
-```
+## Measurements and records
 
-Individual CMake targets are available, such as `workload_w1_100k` and
-`workload_w3_100k`.
+- `docs/ddr_structure_{1,2,3}_short.pdf`: three design decision records; matching TeX files are included.
+- `benchmarks/results/2026-11-30_quiet-inbox/`: current CSV data, plots, analysis, input fingerprints, run manifest, and prediction record. The earlier `2026-11-30_unified-fair/` run predates the quiet-INBOX fix and is retained for history.
+- `benchmarks/README_DDR.md`: fair counter scope, build commands, and reproduction instructions. `benchmarks/seeds.txt` records workload seeds. The exact generated M2/M3 input files are in `workloads/`.
+- `tests/`: unit and application tests, with input/expected-output fixtures in `tests/scripts/`.
+- `logs/`: current Windows sanitizer output and historical GitHub logs; Windows leak-detection limitations are explained in `logs/README.md`.
+- `docs/contributions.md`: contribution statement template; team members still need to fill it in.
 
-The same options and seed always produce the same file on any machine. Record the seeds
-you used in your report. `gen_alerts` writes to `workloads/w1_100k.txt` by default; use
-`--output` to choose another file. The options and their defaults are listed at the top
-of each generator's source file in `tools/`.
-
-## Check correctness
-
-```
-./build/app < samples/p1_demo.txt | grep -v '^STATS' | diff - samples/p1_demo.expected.txt
-```
-
-No output means your app matches. The instructor will run hidden scripts the same way, so
-follow `docs/OUTPUT_FORMAT.md` exactly.
-
-## Count and time
-
-Give each hand-built structure a `kit::Counters` member and bump it where the work happens:
-
-```cpp
-#include "kit/counters.h"
-
-class MyStructure {
-public:
-    const kit::Counters& stats() const { return stats_; }
-    void reset_stats() { stats_.reset(); }
-    // ...
-private:
-    kit::Counters stats_;
-};
-
-// inside a method:
-KIT_COUNT(stats_, comparisons);
-KIT_COUNT_N(stats_, visits, 1);
-KIT_COUNT_EXTRA(stats_, "resizes");   // anything specific to your structure
-```
-
-Time a whole replay and append one CSV row per measurement:
-
-```cpp
-#include "kit/bench.h"
-
-auto lines = kit::read_lines("w1_100k.txt");      // load BEFORE timing
-kit::Counters total;
-const int runs = 5;
-double ns = kit::median_ns(runs,
-    [&] { /* untimed: build a fresh app in --quiet mode */ },
-    [&] { /* timed: feed every line to the app */ },
-    [&] { /* untimed: add the app's counters into total */ });
-// total holds counters summed over the runs; store one run's worth.
-kit::Counters per_run;
-per_run.comparisons = total.comparisons / runs;
-// ... same for the other fields you use
-kit::CsvWriter csv("results.csv");
-csv.row({"team7", "orderbook", "W1", "main", lines.size(), "replay", runs, ns, per_run});
-```
-
-Every row records the build flags, so a debug-build timing is easy to spot. Plot from
-`results.csv` with any tool you like.
+The fair benchmark excludes price-index and hash-table internals that cannot be counted comparably on the STL side. Missing counts do not mean zero. M2 alternative scaling, independently verified collision behavior, and full allocator memory have not been measured. Estimates added before this run after earlier measurements are labeled post-informed.

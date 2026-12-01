@@ -1,0 +1,55 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\src}[2]{\href{../benchmarks/results/2026-11-30_quiet-inbox/#1}{#2}}
+\begin{document}
+\begin{center}{\large\bfseries DDR 2: Price Threshold Index}\end{center}
+\textbf{Choice:} hand-built AVL tree; \textbf{alternatives:} sorted array and STL \texttt{std::map}.
+
+\textbf{1. Requirement.} For an item price drop, notify precisely the subscribers whose threshold is crossed, without checking all thresholds. An alert fires only below the threshold, fires once, and removes that subscription; a user must resubscribe for another alert. The service also supports unsubscribe and multiple users at the same threshold. Prices use integer cents; the index visits crossed thresholds in descending order. The first known price is treated as a drop from infinity.
+
+\textbf{2. Operations and frequency.} A standard benchmark initializes 100,000 subscriptions and runs 10,000 events. W1 uses approximately 15\% price subscriptions and 15\% PRICE events; W2 concentrates topic subscriptions on a hot topic; W3 places about 95\% of subscriptions on one item and has about 85\% PRICE, 10\% TICK, 3\% UNSUB and 2\% INBOX/HISTORY events. These are generated-command estimates; events returning many subscribers can dominate work. M4\_PRICE sets up 100,000 descending thresholds on one item and times events that remove entries from early array positions.
+
+\textbf{3. Candidates and complexity.} Let $m$ be distinct thresholds on an item, $b$ the target bucket size, $k$ crossed keys, and $a$ returned subscriptions. The AVL stores one subscriber bucket per node, keeps BST ordering and balances heights after mutations. The sorted array keeps entries ordered; the STL baseline uses an ordered map.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+Operation & AVL & Sorted array & STL map \\\midrule
+Insert & $O(\log m)$ & $O(m)$ & $O(\log m)$ \\
+Remove & $O(\log m+b)$ & $O(m+b)$ & $O(\log m+b)$ \\
+Crossed-range query & $O(\log m+k+a)$ & $O(\log m+k+a)$ & $O(\log m+k+a)$ \\
+Worst-case build, $N$ keys & $O(N\log N)$ & $O(N^2)$ & $O(N\log N)$ \\\bottomrule
+\end{tabular}
+\end{center}
+Insertion assumes amortized constant-time bucket append. AVL provides bounded update time; array shifts trade update cost for locality.
+
+\textbf{4. Pre-measurement prediction.} The original DDR 2 draft predicted W3 array/AVL replay time of 15--50, and STL/AVL time of 0.8--1.3, at 100,000 subscriptions. Its model estimated about 58,680 distinct thresholds, approximately $8.61\times10^8$ sorted-array entry shifts versus $1.6\times10^6$ dominant AVL operations; comparisons and moves are different units, so the roughly 540 operation ratio is not a time ratio. For W3 events only, the draft estimated an array/AVL time ratio of 2--10. For 100,000 strictly decreasing inserts, it estimated approximately $5.0\times10^9$ array shifts versus $1.66\times10^6$ AVL comparisons, or about 3,000 times as many dominant operations and over 100 times the elapsed time. The M4\_PRICE setup follows descending insertion, but its setup phase is not timed. After seeing the earlier run and before the unified-counter rerun, we estimated W3 array/AVL replay time at $5$--$15$ and STL/AVL at $0.7$--$1.3$; these updated ranges are post-informed, while the original predictions above are retained.
+
+\textbf{5. Measurements.} Windows x86-64, Intel Core Ultra 9 185H, GCC 15.2.0, C++17 Release \texttt{-O2}, counters enabled in fair-price mode, seed 42, quiet mode, parsing excluded. Median of five runs after one warm-up. M3 replays 100,000 subscriptions and 10,000 events; times include all service work. The two M4 event phases exclude setup. Counters describe topic operations and price subscribers returned; incomparable hash probes and price-index internal operations are not collected. One set of sequential medians does not establish small timing differences. The topic trie is fixed across price configurations.
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+& W1 & W2 & W3 \\\midrule
+AVL & 2374.690 & 9959.140 & 348.919 \\
+Sorted array & 2152.680 & 10266.500 & 1046.440 \\
+STL map & 1957.820 & 10109.000 & 343.279 \\
+AVL bytes/sub & 30.066 & 30.980 & 44.186 \\
+Array bytes/sub & 26.876 & 27.456 & 32.277 \\
+STL bytes/sub & 32.088 & 33.050 & 49.274 \\
+\bottomrule\end{tabular}\end{center}
+M3 rows are ms/replay; M5 rows estimate price-index bytes per reported price subscription, excluding allocator metadata. \src{plots/m3_price.svg}{M3 plot}; \src{plots/m5_price.svg}{M5 plot}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+M2 $\mu$s/event & 1k & 10k & 100k & 1m \\\midrule
+W1 & 1.261 & 10.952 & 202.927 & 2833.440 \\
+W2 & 3.794 & 45.542 & 921.438 & 10759.900 \\
+W3 & 0.317 & 3.338 & 67.955 & 799.354 \\
+\bottomrule\end{tabular}\end{center}
+M2 has 1,000 timed events per scale after untimed setup. \src{plots/m2_extra_candidates.svg}{Candidate counts}; \src{plots/m2_extra_segment_lookups.svg}{segment lookups}; \src{plots/m2_extra_price_returned.svg}{price returns}; \src{plots/m2_ns_per_op.svg}{Time scaling}; \src{plots/m2_visits.svg}{visits}; \src{plots/m2_comparisons.svg}{comparisons}; \src{plots/m2_moves.svg}{moves}; \src{plots/m2_allocations.svg}{allocations}. Zeros on logarithmic plots are omitted. Internal price-index counters are unavailable under the common scope.
+M1 W3 PRICE returned subscriptions avg/max 10.35/45113. Price-index internal comparisons, visits, shifts and rotations are deliberately unavailable across alternatives under the common scope. M4\_PRICE event medians: AVL 4.927 ms, array 1353.640 ms, STL 3.580 ms. The subscription-only M4\_PRICE\_BUILD replay gives array/AVL 32.037; it includes service setup work. W3 event-only array/AVL is 0.782. \src{m1_operations.csv}{M1}; \src{plots/m4_worst.svg}{M4}.
+
+\textbf{6. Verdict and limitations.} W3 replay array/AVL was 2.999 and STL/AVL 0.984; the array result is outside the original 15--50 prediction and outside the post-informed 5--15 range; STL/AVL is within its original 0.8--1.3 range. Event-only and descending-build ratios are 0.782 and 32.037, both below the original 2--10 and $>100$ predictions respectively. The larger array penalty in full replay than in events alone is consistent with costly setup, but whole-service measurements do not prove the cause. The sorted array uses less estimated price-index memory on W3. Build replay is not an isolated index timer. No claim is made about unavailable internal work.
+
+\end{document}

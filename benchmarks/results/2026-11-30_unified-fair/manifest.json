@@ -1,0 +1,43 @@
+{
+  "status": "complete",
+  "created": "2026-11-30T17:29:22.996647-08:00",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "runs": 5,
+  "scales": "1k,10k,100k,1m",
+  "workloads": "W1,W2,W3",
+  "counter_scope": "topic + price_returned",
+  "source_sha256": {
+    "CMakeLists.txt": "b3ff3e1db6d65e01ba82b581230ee04c1b3d781ae21a603696b4d06dd160f202",
+    "benchmarks/harness.cpp": "810f1d26e87a0ea5cd2ead43fb7cd064f78b6178f67d59aa937898816d4d6b15",
+    "benchmarks/generator.cpp": "ef6512c2fe8f72c5baf883b52120d1d0d34e3767e309f4c424c5047f393809d4",
+    "include/team/trie.cpp": "59217e806eda0a7997ebe4afd59d103f0b2ce21f2e25533651f66a0cdd6ae7fd",
+    "include/team/trie.h": "90e45fa280cae79f55688a9b65407a19cea3c0fbf1669e8684ecba29c71798a9",
+    "include/team/stl_topic_store.h": "edc6f51ea649c09276da7a6f8f0b672062021d127fbac16b38df8a9802e1b480",
+    "include/team/trie_topic_store.h": "99fa359a7a306e95bb993f153b8ebc12dd09cf8346a17ef87a8fd28a4a0f8605",
+    "include/team/hashtable.cpp": "a4feb1aec59f1613ba7014b9864da11d92b3b2fe060ed43661bd6dd3277c1578",
+    "include/team/unordered_segment_index.h": "23948d380196944ed47d4a24e400a5e177b4dd2abaec5334a36ffd55a1e92351",
+    "include/team/alert_service.h": "3be42615e4229dfd083202b82f4a843cd1e7836ed69e1deefd2cecea5a1cb85a",
+    "include/team/price_threshold_avl.h": "968138777135e41fef14a3b5a2073115a13409438e7d731b6ac53f2e6a3871e4",
+    "include/team/stl_price_threshold.h": "3d742b25b03e732634fe9331c7c5fae399f41d93aac495922e2333d48261184c",
+    "include/team/sorted_threshold_array.h": "555c35b23d438495adfdc4f64e355617312a822ced1ce2ea98e944bbe601a236",
+    "benchmarks/gen_ddr_hash_workload.py": "088b619b8348a0e673c916222453f17b42a5fd2810cfd9ae9b79c5943cb71768",
+    "include/kit/counters.h": "ab42c33842cb97c6803edf8371fb73dca4c0db7273d340fa5e68b2a5898060fd"
+  },
+  "supplemental_runs": [
+    "M4_HASH main and trie_unordered_child; 100k setup and 10k timed PUB",
+    "W3_EVENTS main, trie_sorted and trie_stl_price; 100k setup and 10k timed events"
+  ],
+  "base_commit_for_measured_source_patch": "412285b",
+  "measured_executable_sha256": "633eaa38993c28f0cbd9c626b12a6798bbd07e12c4a591ca00a27f9f058824d0",
+  "source_snapshot": "measured-source.patch relative to base; scripts snapshot includes supplemental runner changes",
+  "post_measurement_change": "benchmarks/harness.cpp: quote Windows CPU CSV field (metadata writer only); measured source remains in measured-source.patch",
+  "final_script_sha256": {
+    "gen_ddr_hash_workload.py": "088b619b8348a0e673c916222453f17b42a5fd2810cfd9ae9b79c5943cb71768",
+    "plot_ddr_suite.py": "2da04d74bde24be12c1c0851f37cba94fb23ef74f423185e9b9dcd90eb2d9069",
+    "run_ddr_suite.py": "9b6a9a573f013630e04b7e8c1d351d4c11fad5f90d0143083fb67b31938a2081",
+    "validate_ddr_suite.py": "98fcff9dccba48919095eed387591ba267cd1ac74be93c3d5d885b2c4b663989",
+    "write_ddr_results.py": "166fbbc97abb05e20e639715171b7ad6d1f2c3c79b910707d9fc7b7a7335ac3e"
+  },
+  "validation": "Matrix, semantic output counts, M4 subscriber slots, and CSV headers passed"
+}

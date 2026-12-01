@@ -72,6 +72,8 @@ public:
     }
 
     std::size_t subscriber_count() const { return total_subscribers_; }
+    std::size_t child_index_bytes_estimate() const { return trie_.childIndexBytesEstimate(); }
+    std::size_t child_index_entries() const { return trie_.childIndexEntries(); }
     std::size_t memory_bytes_estimate() const {
         return sizeof(*this) +
                handles_.size() * sizeof(SubHandle) +

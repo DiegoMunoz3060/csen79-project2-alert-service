@@ -6,47 +6,49 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{2em}
-\newcommand{\src}[2]{\href{../benchmarks/results/2026-11-28_release_o2/#1}{#2}}
+\newcommand{\src}[2]{\href{../benchmarks/results/2026-11-30_quiet-inbox/#1}{#2}}
 \begin{document}
 
-\begin{quote}\small
-\textbf{Baseline update:} The current \texttt{StlTopicStore} is now an STL-backed segment trie with the same subscriber and removal flow as the custom trie. The November 28 STL measurements and full-topic map analysis below describe the previous baseline, retained in \texttt{playground/previous\_stl\_topic\_store}; they do not measure the new STL trie. Fresh results are required for the current baseline.
-\end{quote}
-
 \begin{center}{\large\bfseries DDR 1: Hierarchical Topic Store}\end{center}
-\textbf{Choice:} hand-built segment trie; \textbf{comparison:} STL full-topic hash map (\texttt{StlTopicStore}).
+\textbf{Choice:} hand-built segment trie; \textbf{comparison:} STL-backed segment trie (\texttt{StlTopicStore}).
 
-\textbf{1. Requirement.} A publication must reach subscribers to its exact topic and each parent, but not unrelated paths. A user receives the event once; the most specific matching subscription determines delivery. Unsubscribing must not scan every subscriber of a topic. The trie traverses segments and returns candidates; deduplication and delivery are handled by the service. The current trie's removal scans a node's subscriber vector, so it \emph{does not meet} the no-scan unsubscribe requirement for a crowded node.
+\textbf{1. Requirement.} A publication must reach subscribers to its exact topic and each parent, but not unrelated paths. A user receives the event once; the most specific matching subscription determines delivery. Unsubscribing must not scan every subscriber of a topic. The trie traverses segments and returns candidates; deduplication and delivery are handled by the service. Both stores retain each subscriber's position at its node, allowing removal by swap-and-pop without scanning the subscriber vector.
 
 \textbf{2. Operations and frequency.} The benchmark initializes 100,000 subscriptions and runs 10,000 events. W1 uses a Zipf topic distribution; W2 makes half of subscribers follow a hot topic; W3 concentrates price subscriptions on one item. Generator event proportions for W1/W2 are approximately 70\% PUB, 15\% PRICE, 10\% TICK, 3\% UNSUB and 2\% INBOX/HISTORY; W3 has approximately 85\% PRICE, 10\% TICK, 3\% UNSUB and 2\% INBOX/HISTORY. These are event proportions, not counts of individual trie operations.
 
-\textbf{3. Candidates and complexity.} Let $L$ be path bytes, $d$ path depth, $a$ candidates emitted, $b$ subscribers at a target node, and $N$ all subscriptions. The current trie uses child hash tables and non-owning subscriber pointers. Expected costs assume well-distributed hashes; collision cases can be worse.
+\textbf{3. Candidates and complexity.} Let $L$ be path bytes, $d$ path depth, $a$ candidates emitted, $b$ subscribers at a target node, and $N$ all subscriptions. Both measured stores use a segment trie and subscriber vectors; the custom trie uses custom child hash tables and the STL trie uses STL containers. Expected costs assume well-distributed hashes.
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
-Operation & Trie & Full-topic hash map & Flat subscriber list \\\midrule
-Find / create topic & $O(L+d)$ expected & $O(L)$ expected & $O(NL)$ scan \\
-Add subscription & $O(L+d)$ amortized expected & $O(L)$ amortized expected & $O(1)$ amortized append \\
-Remove subscription & $O(L+d+b)$ including path lookup & $O(L)$ expected with position index & $O(NL)$ scan \\
-Match prefixes & $O(L+d+a)$ & $O(\sum_{i=1}^d L_i+a)$ expected & $O(NL+a)$ \\\bottomrule
+Operation & Custom trie & STL segment trie & Flat subscriber list \\\midrule
+Find / create topic & $O(L+d)$ expected & $O(L+d)$ expected & $O(NL)$ scan \\
+Add subscription & $O(L+d)$ amortized expected & $O(L+d)$ amortized expected & $O(1)$ amortized append \\
+Remove subscription & $O(L+d)$ expected & $O(L+d)$ expected & $O(NL)$ scan \\
+Match prefixes & $O(L+d+a)$ & $O(L+d+a)$ & $O(NL+a)$ \\\bottomrule
 \end{tabularx}
 \end{center}
-$L_i$ is the byte length of prefix $i$. Removal costs describe lookup plus removal; the current trie adapter holds a node ID and can skip the path lookup. The service adapter creates a fresh stable handle, ignores a duplicate active ID, and appends that handle without scanning the bucket. The public trie method appends without checking for duplicates; its caller must ensure the address is unique at that node. The map uses a subscription-position index and swap-and-pop. All methods require valid lifetime management and output work.
+Removal bounds include path lookup; the adapters retain a node ID and can skip that lookup. Both stores keep each subscriber's vector position in its stable handle and update the moved handle after swap-and-pop; with the node ID and position already known, removal is constant time. The service handles duplicate active IDs and maintains stable handles.
 
-\textbf{4. Prediction and estimation.} At $N=100{,}000$, consider a depth-three topic with five bytes per segment and all prefixes present. The trie hashes $15$ segment bytes, while the full-topic map hashes $5+11+17=33$ prefix bytes, giving an estimated map/trie hashing-work ratio of $2.2$. With 100 returned candidates, a simplified model that assigns equal cost to each hashed byte and candidate estimates a ratio of $(33+100)/(15+100)\approx1.16$. A flat list may inspect all 100,000 subscriptions per publication. These are analytical estimates, not wall-clock predictions; collisions, allocation, path depth and candidate count change the result.
+\textbf{4. Prediction and estimation.} Both measured tries share prefixes and visit at most the segments in a published path. For a depth-three path with five bytes per segment, hashing the three segments processes 15 bytes in a simplified one-hash-per-segment model. A conceptual full-topic map hashing each prefix separately would process $5+11+17=33$ bytes, but it is not the measured STL baseline. A flat list may inspect all 100,000 subscriptions per publication. These analytical estimates do not predict whole-service time, which also includes candidate and delivery work. Before the new unified-counter run, but after seeing previous results, we estimated custom/STL whole-service replay time at $N=100{,}000$ to be $0.8$--$1.2$ and M4 event-only time to be $0.7$--$1.4$. These are post-informed estimates, not independent pre-measurement predictions.
 
-\textbf{5. Measurements.} On Apple M2, Darwin arm64, Release \texttt{-O2}, counters on, seed 42/43, input parsed before timing, quiet mode, median of five runs after warm-up. M3 replays 100,000 subscriptions plus 10,000 events with AVL fixed. Timings are for the entire service and were collected before the adapter optimization; they do not measure the current implementation.
-\begin{center}\small
-\begin{tabular}{@{}lrrr@{}}\toprule
+\textbf{5. Measurements.} Windows x86-64, Intel Core Ultra 9 185H, GCC 15.2.0, C++17 Release \texttt{-O2}, counters enabled in fair-price mode, seed 42, quiet mode, parsing excluded. Median of five runs after one warm-up. M3 replays 100,000 subscriptions and 10,000 events; times include all service work. The two M4 event phases exclude setup. Counters describe topic operations and price subscribers returned; incomparable hash probes and price-index internal operations are not collected. One set of sequential medians does not establish small timing differences.
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
 & W1 & W2 & W3 \\\midrule
-M3 trie replay (ms) & 658.678 & 2673.470 & 104.569 \\
-M3 STL replay (ms) & 623.121 & 2538.800 & 100.193 \\
-M5 trie bytes / topic subscription & 78.39 & 78.67 & 84.07 \\
-M5 STL bytes / topic subscription & 53.86 & 54.15 & 56.25 \\\bottomrule
-\end{tabular}
-\end{center}
-M5 includes estimated structure storage, excludes allocator metadata, and divides by topic subscriptions rather than nodes. M2 event-only time for \texttt{main}, at 1k / 10k / 100k / 1m subscriptions respectively, was W1: 0.295 / 3.231 / 70.090 / 1147.120; W2: 1.200 / 18.072 / 298.814 / 6178.470; W3: 0.154 / 1.537 / 34.039 / 409.256 microseconds per event. The event phase is 1,000 commands with setup untimed; these are service-level numbers.
+Custom trie & 2374.690 & 9959.140 & 348.919 \\
+STL trie & 2723.180 & 10010.500 & 354.982 \\
+Custom bytes/sub & 84.713 & 93.200 & 97.558 \\
+STL bytes/sub & 84.719 & 93.206 & 97.632 \\
+\bottomrule\end{tabular}\end{center}
+M3 rows are ms/replay; M5 rows estimate topic-store bytes per reported topic subscription, excluding allocator metadata. \src{plots/m3_topic.svg}{M3 plot}; \src{plots/m5_topic.svg}{M5 plot}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+M2 $\mu$s/event & 1k & 10k & 100k & 1m \\\midrule
+W1 & 1.261 & 10.952 & 202.927 & 2833.440 \\
+W2 & 3.794 & 45.542 & 921.438 & 10759.900 \\
+W3 & 0.317 & 3.338 & 67.955 & 799.354 \\
+\bottomrule\end{tabular}\end{center}
+M2 has 1,000 timed events per scale after untimed setup. \src{plots/m2_extra_candidates.svg}{Candidate counts}; \src{plots/m2_extra_segment_lookups.svg}{segment lookups}; \src{plots/m2_extra_price_returned.svg}{price returns}; \src{plots/m2_ns_per_op.svg}{Time scaling}; \src{plots/m2_visits.svg}{visits}; \src{plots/m2_comparisons.svg}{comparisons}; \src{plots/m2_moves.svg}{moves}; \src{plots/m2_allocations.svg}{allocations}. Zeros on logarithmic plots are omitted. Internal price-index counters are unavailable under the common scope.
+M1 W1 PUB topic visits avg/max: custom 630.86/10021, STL 630.86/10021; candidates avg/max 627.89/10018. M4\_TOPIC: custom 5.221 ms, STL 5.426 ms; custom UNSUB subscriber slots avg/max 1.0/1. \src{m1_operations.csv}{M1}; \src{plots/m4_worst.svg}{M4}; \src{m5_memory.csv}{M5}.
 
-M1 W1 PUB reports trie adapter comparisons avg/max 0/0 and visits 1/1; the STL adapter reports comparisons and visits 2.976/3. Trie internal probes are not counted, so these counters cannot compare actual work. M4 event-only medians were 3.974 ms for trie and 2.350 ms for STL. The targeted workload includes a crowded topic, but the timed service phase does not isolate collision or path-traversal worst cases. \src{all-results.csv}{Raw results}, \src{M1_all-command-operation-counts.csv}{M1}, \src{M5_per-structure-memory.csv}{M5}, \src{M2_w1_scaling.svg}{M2 W1}, \src{M2_w2_scaling.svg}{W2}, \src{M2_w3_scaling.svg}{W3}, \src{M3_single-swap-comparisons.svg}{M3 plot}, \src{README.md}{method and seeds}.
+\textbf{6. Verdict and limitations.} Custom/STL M3 ratios W1/W2/W3 were 0.872/0.995/0.983; M4 was 0.962. The W1/W2/W3 ratios were within/within/within the post-informed 0.8--1.2 range. W2 candidate counts rise with subscription scale while path lookups remain about the same in this input, consistent with fan-out contributing to scaling; this does not isolate its time. Position-indexed removal examines one subscriber slot per successful M4 removal. These are whole-service timings with non-paired runs; allocator metadata and hash internals remain unmeasured.
 
-\textbf{6. Verdict and gaps.} The earlier STL topic configuration was 4--5\% faster in the pre-optimization whole-service replay and used less estimated memory. A separate local topic-store experiment on Windows found W1/W2 insertion medians of 35.81/45.98 ms before the change and 10.60/11.36 ms for the fast-handle variant; these measurements exclude the rest of the service and are not comparable to the Apple M2 replay. The current trie removal scans a subscriber bucket and therefore requires a design change to meet the no-scan unsubscribe requirement.
 \end{document}

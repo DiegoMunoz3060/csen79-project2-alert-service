@@ -1,0 +1,45 @@
+\documentclass[9pt]{extarticle}
+\usepackage[margin=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\src}[2]{\href{../benchmarks/results/2026-11-30_quiet-inbox/#1}{#2}}
+\begin{document}
+\begin{center}{\large\bfseries DDR 3: Trie Child Hash Table}\end{center}
+\textbf{Choice:} hand-built separate-chaining hash table; \textbf{measured comparison:} \texttt{std::unordered\_map} as the trie child index.
+
+\textbf{1. Requirement.} Each trie node maps a complete topic segment to a child node ID. Lookup and insertion accept a pointer and length, distinguish different keys even when hashes collide, and preserve inserted keys after the caller's buffer changes. Inserting an existing key updates its value without increasing the entry count. The table has no public erase or clear operation.
+
+\textbf{2. Workload.} The M3 benchmark replays 100,000 initial subscriptions and 10,000 events. W1 is a mixed workload with topic publications and price events; W2 concentrates subscriptions on a hot topic; W3 concentrates price subscriptions on one item. Topic registration and publication exercise the child index as part of the whole service. W3 primarily exercises price handling, so its overall timing is less informative about the child index.
+
+\textbf{3. Candidates and complexity.} The custom table hashes segment bytes using DJB2 and stores owned key copies in linked-list buckets. It starts with eight buckets and doubles before a new entry would raise the load factor above 0.75. Lookups compare key length and bytes within the selected chain. The measured STL alternative uses \texttt{std::unordered\_map} with maximum load factor 0.75, its native bucket-growth policy, and a temporary \texttt{std::string} for segment lookup under C++17. A linear array and open addressing are conceptual alternatives, not measured in this run.
+
+Let $n$ be the number of children in a table, $L$ the segment length and $c$ the collision-chain length. Hashing costs $O(L)$; lookup has worst-case $O(L+cL)$, or $O(nL)$ under adversarial collisions. With well-distributed hashes and bounded load, lookup and insertion are expected $O(L)$, excluding occasional growth. Growth costs $O(\text{capacity}+n+\text{total stored key bytes})$; geometric growth amortizes resizing across insertions. Space is $O(\text{capacity}+n+\text{total key bytes})$ plus the values' external storage.
+
+\textbf{4. Prediction.} Both measured implementations are hash-based and should have similar expected asymptotic lookup and insertion costs. The custom implementation avoids constructing a temporary string for each segment lookup, while the STL implementation has different allocation and bucket-growth costs. We expect any whole-service timing difference to depend on the workload and to be muted when candidate processing or price events dominate. Before the new unified-counter run, but after seeing previous results, we estimated the custom/STL child-index whole-service replay ratio at $N=100{,}000$ to be $0.8$--$1.2$. This is a post-informed estimate, not an independent pre-measurement prediction.
+
+\textbf{5. Measurements.} Windows x86-64, Intel Core Ultra 9 185H, GCC 15.2.0, C++17 Release \texttt{-O2}, counters enabled in fair-price mode, seed 42, quiet mode, parsing excluded. Median of five runs after one warm-up. M3 replays 100,000 subscriptions and 10,000 events; times include all service work. The two M4 event phases exclude setup. Counters describe topic operations and price subscribers returned; incomparable hash probes and price-index internal operations are not collected. One set of sequential medians does not establish small timing differences. Only the trie child index changes between M3 configurations.
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+& W1 & W2 & W3 \\\midrule
+Custom child hash & 2374.690 & 9959.140 & 348.919 \\
+STL child hash & 2489.240 & 10413.400 & 387.349 \\
+Custom structural bytes/edge & 140.534 & 140.534 & 138.046 \\
+STL structural bytes/edge & 132.763 & 132.763 & 132.862 \\
+\bottomrule\end{tabular}\end{center}
+M3 rows are ms/replay. M5 estimates child-index object, bucket and modeled entry bytes per stored edge across all trie nodes; dynamically allocated key bytes and allocator metadata are excluded in both, and STL node overhead is approximate. STL inline string storage is part of its entry object. \src{plots/m3_hash.svg}{M3}; \src{plots/m5_child_structural.svg}{M5}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+M2 $\mu$s/event & 1k & 10k & 100k & 1m \\\midrule
+W1 & 1.261 & 10.952 & 202.927 & 2833.440 \\
+W2 & 3.794 & 45.542 & 921.438 & 10759.900 \\
+W3 & 0.317 & 3.338 & 67.955 & 799.354 \\
+\bottomrule\end{tabular}\end{center}
+M2 has 1,000 timed events per scale after untimed setup. \src{plots/m2_extra_candidates.svg}{Candidate counts}; \src{plots/m2_extra_segment_lookups.svg}{segment lookups}; \src{plots/m2_extra_price_returned.svg}{price returns}; \src{plots/m2_ns_per_op.svg}{Time scaling}; \src{plots/m2_visits.svg}{visits}; \src{plots/m2_comparisons.svg}{comparisons}; \src{plots/m2_moves.svg}{moves}; \src{plots/m2_allocations.svg}{allocations}. Zeros on logarithmic plots are omitted. Internal price-index counters are unavailable under the common scope.
+M1 W1 PUB topic visits avg/max: custom 630.86/10021; STL child 630.86/10021. These are topic-level visits, not isolated hash probes. M2 above uses only the custom child index; STL-child scaling was not measured. Internal hash probes, key comparisons, resizes and their allocations are unavailable under the common scope. M4\_HASH registers 100,000 sibling segments and times 10,000 publications: custom 17.071 ms; STL child index 18.405 ms. This is wide-fanout stress, not a verified collision worst case. \src{m1_operations.csv}{M1}; \src{plots/m4_worst.svg}{M4}; \src{m5_child_index.csv}{M5}.
+
+\textbf{6. Verdict and limitations.} Custom/STL replay ratios W1/W2/W3 were 0.954/0.956/0.901; wide-fanout M4 was 0.928. The replay ratios are within/within/within the post-informed 0.8--1.2 range. The wide-fanout workload returns one candidate per publication and is less dominated by fan-out than W2, but does not guarantee collisions. Whole-service work can mask index differences; internal collision costs and complete allocator memory were not measured.
+
+\end{document}

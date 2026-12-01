@@ -26,6 +26,7 @@ using std::size_t;
                         kit::Counters* stats = nullptr);
             size_t size() const;
             size_t memory_bytes_estimate() const;
+            size_t structural_bytes_estimate() const;
 
         private:
             struct entry { 

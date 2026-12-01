@@ -1,0 +1,29 @@
+{
+  "status": "complete",
+  "created": "2026-11-30T18:19:42.580227-08:00",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "runs": 5,
+  "scales": "1k,10k,100k,1m",
+  "workloads": "W1,W2,W3",
+  "counter_scope": "topic + price_returned",
+  "source_sha256": {
+    "CMakeLists.txt": "b3ff3e1db6d65e01ba82b581230ee04c1b3d781ae21a603696b4d06dd160f202",
+    "benchmarks/harness.cpp": "5bde5c0936cc9a3cca3819c02534b129e4bf0be5977b8510ebf65aedc3c0e60d",
+    "benchmarks/generator.cpp": "ef6512c2fe8f72c5baf883b52120d1d0d34e3767e309f4c424c5047f393809d4",
+    "include/team/trie.cpp": "59217e806eda0a7997ebe4afd59d103f0b2ce21f2e25533651f66a0cdd6ae7fd",
+    "include/team/trie.h": "90e45fa280cae79f55688a9b65407a19cea3c0fbf1669e8684ecba29c71798a9",
+    "include/team/stl_topic_store.h": "edc6f51ea649c09276da7a6f8f0b672062021d127fbac16b38df8a9802e1b480",
+    "include/team/trie_topic_store.h": "99fa359a7a306e95bb993f153b8ebc12dd09cf8346a17ef87a8fd28a4a0f8605",
+    "include/team/hashtable.cpp": "a4feb1aec59f1613ba7014b9864da11d92b3b2fe060ed43661bd6dd3277c1578",
+    "include/team/unordered_segment_index.h": "23948d380196944ed47d4a24e400a5e177b4dd2abaec5334a36ffd55a1e92351",
+    "include/team/alert_service.h": "5068366ffda20d76b95079c5d2e954803b5e94a10a60c0b9b57c0b4784cf3a29",
+    "include/team/price_threshold_avl.h": "968138777135e41fef14a3b5a2073115a13409438e7d731b6ac53f2e6a3871e4",
+    "include/team/stl_price_threshold.h": "3d742b25b03e732634fe9331c7c5fae399f41d93aac495922e2333d48261184c",
+    "include/team/sorted_threshold_array.h": "555c35b23d438495adfdc4f64e355617312a822ced1ce2ea98e944bbe601a236",
+    "include/kit/counters.h": "ab42c33842cb97c6803edf8371fb73dca4c0db7273d340fa5e68b2a5898060fd"
+  },
+  "benchmark_harness_sha256": "6e5888a57516d783b2fc2bb68386468e2c54a4dd60547d1453066d8c83d038c6",
+  "validation": "Matrix, comparable outputs, M4 subscriber slots, and CSV headers passed",
+  "source_snapshot": "ForSubmission source snapshot; quiet-INBOX fix included"
+}

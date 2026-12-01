@@ -23,6 +23,12 @@ public:
             return false;
         }
         const std::string segment(key, len);
+        if (!stats) {
+            auto it = values_.find(segment);
+            if (it == values_.end()) return false;
+            value = it->second;
+            return true;
+        }
         const size_t bucket = values_.bucket(segment);
         for (auto it = values_.begin(bucket); it != values_.end(bucket); ++it) {
             if (stats) {
@@ -52,12 +58,20 @@ public:
         return values_.size();
     }
 
-    size_t memory_bytes_estimate() const {
+    size_t structural_bytes_estimate() const {
         size_t bytes = values_.bucket_count() * sizeof(void*);
         for (const auto& entry : values_) {
-            bytes += sizeof(typename Map::value_type) + entry.first.capacity() + 1 +
+            (void)entry; // portable estimate excludes dynamic string storage
+            bytes += sizeof(typename Map::value_type) +
                      2 * sizeof(void*);
         }
+        return bytes;
+    }
+
+    size_t memory_bytes_estimate() const {
+        size_t bytes = values_.bucket_count() * sizeof(void*);
+        for (const auto& entry : values_)
+            bytes += sizeof(typename Map::value_type) + entry.first.capacity() + 1 + 2 * sizeof(void*);
         return bytes;
     }
 

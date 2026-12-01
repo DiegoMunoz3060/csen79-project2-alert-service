@@ -22,6 +22,7 @@ class StlSegmentTrie {
         std::vector<T*> subscribers;
     };
     std::vector<std::unique_ptr<Node>> nodes_;
+    mutable kit::Counters stats_;
 
     static bool valid(const char* path) {
         if (!path || !*path || *path == '/') {
@@ -36,13 +37,19 @@ class StlSegmentTrie {
     }
 
     std::size_t add_node() {
+        if (nodes_.size() == nodes_.capacity()) {
+            KIT_COUNT(stats_, allocations);
+            KIT_COUNT_N(stats_, moves, nodes_.size());
+        }
         nodes_.push_back(std::make_unique<Node>());
+        KIT_COUNT(stats_, allocations);
         return nodes_.size() - 1;
     }
 
 public:
     StlSegmentTrie() {
         add_node();
+        stats_.reset();
     }
     StlSegmentTrie(const StlSegmentTrie&) = delete;
     StlSegmentTrie& operator=(const StlSegmentTrie&) = delete;
@@ -55,6 +62,8 @@ public:
         const char* part = path;
         for (const char* p = path;; ++p) {
             if (*p == '/' || !*p) {
+                KIT_COUNT(stats_, visits);
+                KIT_COUNT_EXTRA(stats_, "segment_lookups");
                 auto it = nodes_[id]->children.find(std::string(part, p - part));
                 if (it == nodes_[id]->children.end()) {
                     return false;
@@ -75,12 +84,15 @@ public:
         const char* part = path;
         for (const char* p = path;; ++p) {
             if (*p == '/' || !*p) {
+                KIT_COUNT(stats_, visits);
+                KIT_COUNT_EXTRA(stats_, "segment_lookups");
                 std::string segment(part, p - part);
                 auto it = nodes_[id]->children.find(segment);
                 std::size_t next;
                 if (it == nodes_[id]->children.end()) {
                     next = add_node();
                     nodes_[id]->children.emplace(std::move(segment), next);
+                    KIT_COUNT_EXTRA(stats_, "child_entries_created");
                 } else {
                     next = it->second;
                 }
@@ -96,6 +108,12 @@ public:
     std::size_t addSubscription(std::size_t id, T& subscriber) {
         auto& subs = nodes_[id]->subscribers;
         const std::size_t position = subs.size();
+        KIT_COUNT(stats_, visits);
+        if (subs.size() == subs.capacity()) {
+            KIT_COUNT(stats_, allocations);
+            KIT_COUNT_N(stats_, moves, subs.size());
+            KIT_COUNT_EXTRA(stats_, "subscriber_buffer_resizes");
+        }
         subs.push_back(&subscriber);
         return position;
     }
@@ -105,13 +123,37 @@ public:
         moved = nullptr;
         if (id >= nodes_.size()) return false;
         auto& subs = nodes_[id]->subscribers;
-        if (position >= subs.size() || subs[position] != &subscriber) return false;
+        if (position >= subs.size()) return false;
+        KIT_COUNT(stats_, visits);
+        KIT_COUNT(stats_, comparisons);
+        KIT_COUNT_EXTRA(stats_, "subscriber_slots");
+        if (subs[position] != &subscriber) return false;
         if (position != subs.size() - 1) {
             moved = subs.back();
             subs[position] = moved;
+            KIT_COUNT(stats_, moves);
         }
         subs.pop_back();
         return true;
+    }
+
+    kit::Counters stats() const { return stats_; }
+    void resetStats() { stats_.reset(); }
+
+    std::size_t childIndexEntries() const {
+        std::size_t count = 0;
+        for (const auto& node : nodes_) count += node->children.size();
+        return count;
+    }
+    std::size_t childIndexBytesEstimate() const {
+        std::size_t bytes = 0;
+        for (const auto& node : nodes_) {
+            bytes += sizeof(node->children) + node->children.bucket_count() * sizeof(void*);
+            bytes += node->children.size() *
+                (sizeof(typename decltype(node->children)::value_type) + 2 * sizeof(void*));
+            // Heap string storage cannot be estimated portably without double-counting SSO.
+        }
+        return bytes;
     }
 
     // Approximate live storage; allocator metadata and deque block overhead are excluded.
@@ -138,12 +180,21 @@ public:
         const char* part = path;
         for (const char* p = path;; ++p) {
             if (*p == '/' || !*p) {
+                KIT_COUNT(stats_, visits);
+                KIT_COUNT_EXTRA(stats_, "segment_lookups");
                 auto it = nodes_[id]->children.find(std::string(part, p - part));
                 if (it == nodes_[id]->children.end()) {
                     return;
                 }
                 id = it->second;
                 for (T* sub : nodes_[id]->subscribers) {
+                    KIT_COUNT(stats_, visits);
+                    KIT_COUNT_EXTRA(stats_, "subscriber_slots");
+                    if (matches.size() == matches.capacity()) {
+                        KIT_COUNT(stats_, allocations);
+                        KIT_COUNT_N(stats_, moves, matches.size());
+                        KIT_COUNT_EXTRA(stats_, "match_buffer_resizes");
+                    }
                     matches.push_back(sub);
                 }
                 if (!*p) {
@@ -162,6 +213,8 @@ class StlTopicStore {
 public:
     void add_subscription(const std::string& topic, const SubId& sub_id) {
         KIT_COUNT(stats_, visits);
+        KIT_COUNT(stats_, comparisons);
+        KIT_COUNT_EXTRA(stats_, "subscription_id_lookups");
         if (by_sub_id_.find(sub_id) != by_sub_id_.end()) {
             return;
         }
@@ -177,8 +230,9 @@ public:
     bool remove_subscription(const std::string& topic, const SubId& sub_id) {
         (void)topic;
         KIT_COUNT(stats_, visits);
-        auto it = by_sub_id_.find(sub_id);
         KIT_COUNT(stats_, comparisons);
+        KIT_COUNT_EXTRA(stats_, "subscription_id_lookups");
+        auto it = by_sub_id_.find(sub_id);
         if (it == by_sub_id_.end()) {
             return false;
         }
@@ -188,7 +242,6 @@ public:
         if (moved) moved->position = slot->position;
         if (removed) by_sub_id_.erase(it);
         if (removed) {
-            KIT_COUNT(stats_, moves);
             --total_subscribers_;
         }
         return removed;
@@ -197,7 +250,6 @@ public:
     template <class Visitor>
     void visit_matches(const std::string& topic, Visitor&& visitor) const {
         match_buf_.clear();
-        KIT_COUNT(stats_, visits);
         trie_.visitMatches(topic.c_str(), match_buf_);
         for (const SubHandle* handle : match_buf_) {
             KIT_COUNT_EXTRA(stats_, "candidates");
@@ -208,6 +260,8 @@ public:
     std::size_t subscriber_count() const {
         return total_subscribers_;
     }
+    std::size_t child_index_bytes_estimate() const { return trie_.childIndexBytesEstimate(); }
+    std::size_t child_index_entries() const { return trie_.childIndexEntries(); }
 
     std::size_t memory_bytes_estimate() const {
         return sizeof(*this) + handles_.size() * sizeof(SubHandle) +
@@ -216,12 +270,15 @@ public:
                trie_.memoryBytesEstimate() + match_buf_.capacity() * sizeof(SubHandle*);
     }
 
-    const kit::Counters& stats() const {
-        return stats_;
+    kit::Counters stats() const {
+        kit::Counters total = stats_;
+        total += trie_.stats();
+        return total;
     }
 
     void reset_stats() {
         stats_.reset();
+        trie_.resetStats();
     }
 
 private:

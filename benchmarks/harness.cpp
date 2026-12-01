@@ -10,7 +10,9 @@
 #include <map>
 #include <sstream>
 #include <string>
+#ifndef _WIN32
 #include <sys/utsname.h>
+#endif
 #include <vector>
 
 #include "kit/bench.h"
@@ -37,6 +39,7 @@ struct HarnessConfig {
     int runs = 5;
     bool quiet = false;
     bool timing_only = false;
+    std::string counter_scope = "service";
 };
 
 struct PreparsedInput {
@@ -63,6 +66,8 @@ struct MemoryEstimate {
     std::size_t topic_bytes = 0;
     std::size_t price_elements = 0;
     std::size_t price_bytes = 0;
+    std::size_t child_entries = 0;
+    std::size_t child_bytes = 0;
 };
 
 HarnessConfig parse_args(int argc, char** argv) {
@@ -88,6 +93,7 @@ HarnessConfig parse_args(int argc, char** argv) {
         else if (a == "--pending-deliveries") cfg.pending_deliveries = std::stoull(next());
         else if (a == "--quiet") cfg.quiet = true;
         else if (a == "--timing-only") cfg.timing_only = true;
+        else if (a == "--counter-scope") cfg.counter_scope = next();
         else if (a == "--runs") cfg.runs = std::stoi(next());
         else {
             std::cerr << "unknown option: " << a << '\n';
@@ -106,6 +112,10 @@ HarnessConfig parse_args(int argc, char** argv) {
         cfg.impl != "trie_sorted" && cfg.impl != "trie_stl_price" &&
         cfg.impl != "stl_topic_avl" && cfg.impl != "trie_unordered_child") {
         std::cerr << "invalid --impl configuration\n";
+        std::exit(2);
+    }
+    if (cfg.counter_scope != "service" && cfg.counter_scope != "topic") {
+        std::cerr << "--counter-scope must be service or topic\n";
         std::exit(2);
     }
     if (cfg.runs < 1) {
@@ -165,7 +175,12 @@ double run_service(const HarnessConfig& cfg, const PreparsedInput& input,
         }
     };
     auto after = [&]() {
-        one_run = engine->total_stats();
+        one_run = cfg.counter_scope == "topic" ? engine->topic_stats() : engine->total_stats();
+        if (cfg.counter_scope == "topic") {
+            const auto price = engine->price_stats();
+            auto it = price.extra.find("returned");
+            if (it != price.extra.end()) one_run.extra["price_returned"] = it->second;
+        }
     };
     double median = kit::median_ns(cfg.runs, setup, body, after);
 
@@ -201,9 +216,17 @@ std::map<std::string, CommandCounts> collect_m1(const HarnessConfig& cfg,
 
     std::map<std::string, CommandCounts> counts;
     for (std::size_t i = timed_begin; i < input.commands.size(); ++i) {
-        kit::Counters before = engine.total_stats();
+        kit::Counters before = cfg.counter_scope == "topic" ? engine.topic_stats() : engine.total_stats();
+        const bool price_command = cfg.counter_scope == "topic" &&
+            input.commands[i].type == team::CommandType::Price;
+        const auto price_before = price_command ? engine.price_stats() : kit::Counters{};
         engine.execute(input.commands[i], sink);
-        kit::Counters delta = engine.total_stats();
+        kit::Counters delta = cfg.counter_scope == "topic" ? engine.topic_stats() : engine.total_stats();
+        const auto price_after = price_command ? engine.price_stats() : kit::Counters{};
+        auto returned = [](const kit::Counters& counters) {
+            auto it = counters.extra.find("returned");
+            return it == counters.extra.end() ? std::uint64_t{0} : it->second;
+        };
         delta.comparisons -= before.comparisons;
         delta.visits -= before.visits;
         delta.allocations -= before.allocations;
@@ -217,6 +240,8 @@ std::map<std::string, CommandCounts> collect_m1(const HarnessConfig& cfg,
             delta.extra[key] = total - previous;
         }
 
+        if (price_command)
+            delta.extra["price_returned"] = returned(price_after) - returned(price_before);
         const std::string name = command_name(input.commands[i].type);
         CommandCounts& row = counts[name];
         ++row.count;
@@ -248,7 +273,9 @@ MemoryEstimate collect_memory(const PreparsedInput& input) {
         engine.topic_stored_elements(),
         engine.topic_memory_bytes_estimate(),
         engine.price_stored_elements(),
-        engine.price_memory_bytes_estimate()
+        engine.price_memory_bytes_estimate(),
+        engine.child_index_entries(),
+        engine.child_index_bytes_estimate()
     };
 }
 
@@ -256,8 +283,9 @@ void write_m1(const HarnessConfig& cfg,
               const std::map<std::string, CommandCounts>& counts) {
     std::string path =
         (std::filesystem::path(cfg.csv_path).parent_path() / "m1_operations.csv").string();
+    const bool empty = !std::filesystem::exists(path) || std::filesystem::file_size(path) == 0;
     std::ofstream out(path, std::ios::app);
-    if (out.tellp() == 0) {
+    if (empty) {
         out << "team,workload,impl,command,count,comparisons_avg,comparisons_max,"
                "visits_avg,visits_max,allocations_avg,allocations_max,moves_avg,moves_max,"
                "extra_avg,extra_max,seed,subscriptions,events,pending_deliveries\n";
@@ -301,8 +329,9 @@ void write_m1(const HarnessConfig& cfg,
 void write_m5(const HarnessConfig& cfg, const MemoryEstimate& memory) {
     std::string path =
         (std::filesystem::path(cfg.csv_path).parent_path() / "m5_memory.csv").string();
+    const bool empty = !std::filesystem::exists(path) || std::filesystem::file_size(path) == 0;
     std::ofstream out(path, std::ios::app);
-    if (out.tellp() == 0) {
+    if (empty) {
         out << "team,workload,impl,topic_elements,topic_estimated_bytes,topic_bytes_per_element,"
                "price_elements,price_estimated_bytes,price_bytes_per_element,"
                "allocator_metadata_included,seed,subscriptions,events,pending_deliveries\n";
@@ -318,11 +347,30 @@ void write_m5(const HarnessConfig& cfg, const MemoryEstimate& memory) {
         << cfg.pending_deliveries << '\n';
 }
 
+void write_child_index_memory(const HarnessConfig& cfg, const MemoryEstimate& memory) {
+    const auto path = std::filesystem::path(cfg.csv_path).parent_path() / "m5_child_index.csv";
+    const bool empty = !std::filesystem::exists(path) || std::filesystem::file_size(path) == 0;
+    std::ofstream out(path, std::ios::app);
+    if (empty) out << "workload,impl,entries,structural_bytes,bytes_per_entry,key_heap_included,allocator_metadata_included\n";
+    out << cfg.workload << ',' << cfg.impl << ',' << memory.child_entries << ',' << memory.child_bytes << ','
+        << (memory.child_entries ? static_cast<double>(memory.child_bytes) / memory.child_entries : 0.0)
+        << ",no,no\n";
+}
+
 void write_machine_info(const std::string& path) {
     std::ifstream probe(path);
     if (probe.good() && probe.peek() != std::ifstream::traits_type::eof()) {
         return;
     }
+#ifdef _WIN32
+    std::ofstream out(path);
+    const char* cpu = std::getenv("PROCESSOR_IDENTIFIER");
+    std::string cpu_value = cpu ? cpu : "unknown";
+    std::string escaped = "\"";
+    for (char ch : cpu_value) escaped += ch == '"' ? "\"\"" : std::string(1, ch);
+    escaped += '"';
+    out << "os,release,machine,cpu\nWindows,unknown,x86_64," << escaped << '\n';
+#else
     utsname u{};
     uname(&u);
     std::string cpu = "unknown";
@@ -349,6 +397,7 @@ void write_machine_info(const std::string& path) {
     };
     out << csv_field(u.sysname) << ',' << csv_field(u.release) << ','
         << csv_field(u.machine) << ',' << csv_field(cpu) << '\n';
+#endif
 }
 
 }  // namespace
@@ -452,6 +501,7 @@ int main(int argc, char** argv) {
     if (!cfg.timing_only) {
         write_m1(cfg, m1_counts);
         write_m5(cfg, memory);
+        write_child_index_memory(cfg, memory);
     }
 
     double ns_per_op = op_count ? median / static_cast<double>(op_count) : 0.0;

@@ -59,3 +59,18 @@ struct Counters {
 #define KIT_COUNT_N(c, field, n) ((void)0)
 #define KIT_COUNT_EXTRA(c, name) ((void)0)
 #endif
+
+// Fair cross-implementation benchmark mode keeps comparable price outputs
+// but omits internal price operations not visible in every implementation.
+#ifndef KIT_FAIR_PRICE_COUNTERS
+#define KIT_FAIR_PRICE_COUNTERS 0
+#endif
+#if KIT_FAIR_PRICE_COUNTERS
+#define KIT_PRICE_COUNT(c, field) ((void)0)
+#define KIT_PRICE_COUNT_N(c, field, n) ((void)0)
+#define KIT_PRICE_COUNT_EXTRA(c, name) ((void)0)
+#else
+#define KIT_PRICE_COUNT(c, field) KIT_COUNT(c, field)
+#define KIT_PRICE_COUNT_N(c, field, n) KIT_COUNT_N(c, field, n)
+#define KIT_PRICE_COUNT_EXTRA(c, name) KIT_COUNT_EXTRA(c, name)
+#endif

@@ -28,6 +28,8 @@ using std::size_t;
             void visitMatches(const char* path, vector<T*>& subscribers) const;
             size_t nodeCount() const;
             size_t memoryBytesEstimate() const;
+            size_t childIndexBytesEstimate() const;
+            size_t childIndexEntries() const;
             kit::Counters stats() const { return stats_; }
             void resetStats() { stats_.reset(); }
 

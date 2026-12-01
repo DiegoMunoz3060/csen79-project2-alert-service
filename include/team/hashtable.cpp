@@ -132,6 +132,11 @@ namespace customTrie {
         return bytes;
     }
 
+    template <typename T>
+    size_t hashtable<T>::structural_bytes_estimate() const {
+        return buckets_.capacity() * sizeof(list<entry>) + size_ * sizeof(typename list<entry>::node);
+    }
+
 }
 
 #endif

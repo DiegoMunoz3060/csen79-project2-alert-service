@@ -16,7 +16,7 @@ test: build
 	./$(BUILD_DIR)/tests
 
 bench: build
-	$(CMAKE) --build $(BUILD_DIR) --target generate_workloads workload_m3_w1_100k workload_m3_w2_100k workload_m3_w3_100k workload_m4_100k workload_m4_topic_100k workload_m4_inbox_100k workload_m4_scheduler_100k workload_pending_100k
+	$(CMAKE) --build $(BUILD_DIR) --target generate_workloads workload_m3_w1_100k workload_m3_w2_100k workload_m3_w3_100k workload_m4_100k workload_pending_100k
 	@mkdir -p benchmarks/raw_csv
 	@rm -f benchmarks/raw_csv/results.csv benchmarks/raw_csv/m1_operations.csv benchmarks/raw_csv/m5_memory.csv benchmarks/raw_csv/machine.csv
 	@for workload in W1 W2 W3; do \
@@ -31,9 +31,9 @@ bench: build
 			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl $$impl --input workloads/m3_$$(echo $$workload | tr A-Z a-z)_100k.txt --csv benchmarks/raw_csv/results.csv --runs 5 --op replay --seed 42 --subscriptions 100000 --events 10000 >/dev/null || exit 1; \
 		done; \
 	done
-	@for workload in M4_PRICE M4_TOPIC M4_INBOX M4_SCHEDULER PENDING; do \
+	@for workload in M4 PENDING; do \
 		for impl in main trie_sorted trie_stl_price stl_topic_avl alt stl; do \
-			if [ "$$workload" = PENDING ]; then input=workloads/pending_100k.txt; events=2; pending=100000; else case "$$workload" in M4_PRICE) input=workloads/m4_price_100k.txt ;; M4_TOPIC) input=workloads/m4_topic_100k.txt ;; M4_INBOX) input=workloads/m4_inbox_100k.txt ;; M4_SCHEDULER) input=workloads/m4_scheduler_100k.txt ;; esac; events=10000; pending=0; fi; \
+			if [ "$$workload" = PENDING ]; then input=workloads/pending_100k.txt; events=2; pending=100000; else input=workloads/m4_100k.txt; events=10000; pending=0; fi; \
 			./$(BUILD_DIR)/benchmark_harness --quiet --team team --workload $$workload --impl $$impl --input $$input --csv benchmarks/raw_csv/results.csv --runs 5 --op events --seed 42 --subscriptions 100000 --events $$events --pending-deliveries $$pending >/dev/null || exit 1; \
 		done; \
 	done

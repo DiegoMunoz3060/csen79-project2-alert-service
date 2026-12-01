@@ -26,6 +26,8 @@ void check_topic_store() {
     CHECK(matches == expected);
     CHECK(store.subscriber_count() == 2);
     CHECK(store.memory_bytes_estimate() > 0);
+    CHECK(store.child_index_entries() == 2);
+    CHECK(store.child_index_bytes_estimate() > 0);
 }
 
 }  // namespace
@@ -156,3 +158,33 @@ TEST_CASE("Topic stores maintain positions through swap, removal, and resubscrip
     }
     SUBCASE("STL") { check_removal_positions<team::StlTopicStore<>>(); }
 }
+
+#if KIT_COUNTERS_ENABLED
+TEST_CASE("Both topic stores count path traversal and subscriber slots") {
+    team::TrieTopicStore<> custom;
+    team::StlTopicStore<> stl;
+    for (std::uint64_t id = 1; id <= 3; ++id) {
+        custom.add_subscription("news/crowd", id);
+        stl.add_subscription("news/crowd", id);
+    }
+    custom.reset_stats();
+    stl.reset_stats();
+    custom.visit_matches("news/crowd/world", [](std::size_t, std::uint64_t) {});
+    stl.visit_matches("news/crowd/world", [](std::size_t, std::uint64_t) {});
+    auto a = custom.stats();
+    auto b = stl.stats();
+    CHECK(a.extra.at("segment_lookups") == b.extra.at("segment_lookups"));
+    CHECK(a.visits == b.visits);
+    CHECK(a.comparisons == b.comparisons);
+    CHECK(a.extra.at("subscriber_slots") == 3);
+    CHECK(a.extra.at("subscriber_slots") == b.extra.at("subscriber_slots"));
+    custom.reset_stats();
+    stl.reset_stats();
+    CHECK(custom.remove_subscription("news/crowd", 1));
+    CHECK(stl.remove_subscription("news/crowd", 1));
+    CHECK(custom.stats().extra.at("subscriber_slots") == 1);
+    CHECK(stl.stats().extra.at("subscriber_slots") == 1);
+    CHECK(custom.stats().visits == stl.stats().visits);
+    CHECK(custom.stats().comparisons == stl.stats().comparisons);
+}
+#endif
