@@ -15,7 +15,7 @@ This snapshot includes the quiet-INBOX fix and benchmark rerun. It is not a tagg
 ## Still to finish or confirm
 
 - Run a final compile + Valgrind (or `CXX=clang++` ASan/LSan) pass on SCU ECC Linux to confirm zero warnings and zero leaks on the grading host.
-- Remaining team members (Erich, Diego, Quality Lead) must fill in their contribution paragraphs in `docs/contributions.md` (Madhav's is complete); assign roles for the presentation.
+- Diego and, if applicable, the Quality Lead must fill in their contribution paragraphs in `docs/contributions.md`; assign roles for the presentation.
 - Review the three DDR PDFs/TeX for explicit student owner names and final proofread.
 - Confirm the final `.zip` size and Camino upload requirements while retaining the workload inputs needed for reproducibility.
 - Rehearse the demo, including a live implementation swap and STATS, and create a tagged release when finalized.
