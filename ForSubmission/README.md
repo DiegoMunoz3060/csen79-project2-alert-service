@@ -6,6 +6,8 @@ This directory contains the submission snapshot with the quiet-INBOX fix and the
 
 Requires CMake 3.16 or later and a C++17 compiler. The default Release configuration uses `-O2 -Wall -Wextra`.
 
+Generated workloads and other input files use seed 42. 
+
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
