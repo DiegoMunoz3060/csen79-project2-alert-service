@@ -9,6 +9,15 @@ python benchmarks/run_ddr_suite.py --build-dir build-ddr --output benchmarks/res
 python benchmarks/plot_ddr_suite.py benchmarks/results/UNIQUE_RUN
 ```
 
+For a complete M2 comparison of all five configurations at every scale, followed by one consolidated M1–M5 CSV and a six-page M2/M3 PDF, run from the submission root:
+
+```sh
+python benchmarks/run_m2_alternatives.py --build-dir build-ddr --output benchmarks/results/UNIQUE_M2 --runs 5
+python benchmarks/package_m2_results.py benchmarks/results/UNIQUE_M2
+```
+
+The M2 runner requires the exact binary and 12 input hashes from the earlier quiet-INBOX-fixed M3 run. Point `--build-dir` to that retained build: a fresh build can have a different executable hash even from the same source. If that binary is unavailable, rerun the earlier baseline and update the baseline manifest before combining results. The packager requires the M2 matrix to be complete and checks comparable counters across implementations. It labels M2 and prior M3/M4 records as separate runs; the generated CSV and PDF are copied to `results/` for submission.
+
 The runner refuses to reuse an output directory. It replays the same committed input per configuration, fingerprints inputs and selected source files, and retains a run manifest even on failure. It measures W1–W3 replay, four-size event-only scaling, M4_TOPIC removals, M4_PRICE removals, W3 event-only comparisons, a wide-fanout M4_HASH workload, and a subscription-only M4_PRICE_BUILD replay. Timing uses a warmup and the median of five runs, quiet mode, and inputs parsed before timing.
 
 The run manifest contains hashes of source-file bytes as checked out on the measured Windows machine; source line-ending conversion on another platform can change those hashes without changing code semantics. The submission `.gitattributes` preserves workload and generated benchmark-input files byte-for-byte for their recorded input hashes.

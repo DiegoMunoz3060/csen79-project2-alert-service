@@ -7,6 +7,7 @@
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{2em}
 \newcommand{\src}[2]{\href{../benchmarks/results/2026-11-30_quiet-inbox/#1}{#2}}
+\newcommand{\mnew}[2]{\href{../benchmarks/results/2026-11-30_m2-alternatives/#1}{#2}}
 \begin{document}
 \begin{center}{\large\bfseries DDR 3: Trie Child Hash Table}\end{center}
 \textbf{Choice:} hand-built separate-chaining hash table; \textbf{measured comparison:} \texttt{std::unordered\_map} as the trie child index.
@@ -33,12 +34,12 @@ M3 rows are ms/replay. M5 estimates child-index object, bucket and modeled entry
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}\toprule
 M2 $\mu$s/event & 1k & 10k & 100k & 1m \\\midrule
-W1 & 1.261 & 10.952 & 202.927 & 2833.440 \\
-W2 & 3.794 & 45.542 & 921.438 & 10759.900 \\
-W3 & 0.317 & 3.338 & 67.955 & 799.354 \\
+W1 & 1.335 & 11.756 & 195.934 & 2860.940 \\
+W2 & 4.480 & 47.671 & 894.248 & 10760.000 \\
+W3 & 0.333 & 4.161 & 77.169 & 877.999 \\
 \bottomrule\end{tabular}\end{center}
-M2 has 1,000 timed events per scale after untimed setup. \src{plots/m2_extra_candidates.svg}{Candidate counts}; \src{plots/m2_extra_segment_lookups.svg}{segment lookups}; \src{plots/m2_extra_price_returned.svg}{price returns}; \src{plots/m2_ns_per_op.svg}{Time scaling}; \src{plots/m2_visits.svg}{visits}; \src{plots/m2_comparisons.svg}{comparisons}; \src{plots/m2_moves.svg}{moves}; \src{plots/m2_allocations.svg}{allocations}. Zeros on logarithmic plots are omitted. Internal price-index counters are unavailable under the common scope.
-M1 W1 PUB topic visits avg/max: custom 630.86/10021; STL child 630.86/10021. These are topic-level visits, not isolated hash probes. M2 above uses only the custom child index; STL-child scaling was not measured. Internal hash probes, key comparisons, resizes and their allocations are unavailable under the common scope. M4\_HASH registers 100,000 sibling segments and times 10,000 publications: custom 17.071 ms; STL child index 18.405 ms. This is wide-fanout stress, not a verified collision worst case. \src{m1_operations.csv}{M1}; \src{plots/m4_worst.svg}{M4}; \src{m5_child_index.csv}{M5}.
+M2 was rerun for all alternatives (STL child hash) on the same four scales; table shows the main configuration ($\mu$s/event), setup excluded. Full timings and topic counters: \mnew{all_results.csv}{combined CSV}; \mnew{benchmark_charts.pdf}{M2/M3 charts}. At one million subscriptions, custom/STL child-index event-time ratios for W1/W2/W3 are 1.005/0.987/1.092. M2 and M3 are separate sequential runs; price-index and hash-table internal counters remain unavailable under the common scope.
+M1 W1 PUB topic visits avg/max: custom 630.86/10021; STL child 630.86/10021. These are topic-level visits, not isolated hash probes. Internal hash probes, key comparisons, resizes and their allocations are unavailable under the common scope. M4\_HASH registers 100,000 sibling segments and times 10,000 publications: custom 17.071 ms; STL child index 18.405 ms. This is wide-fanout stress, not a verified collision worst case. \src{m1_operations.csv}{M1}; \src{plots/m4_worst.svg}{M4}; \src{m5_child_index.csv}{M5}.
 
 \textbf{6. Verdict and limitations.} Custom/STL replay ratios W1/W2/W3 were 0.954/0.956/0.901; wide-fanout M4 was 0.928. The replay ratios are within/within/within the post-informed 0.8--1.2 range. The wide-fanout workload returns one candidate per publication and is less dominated by fan-out than W2, but does not guarantee collisions. Whole-service work can mask index differences; internal collision costs and complete allocator memory were not measured.
 

@@ -1,0 +1,2 @@
+# PDF is binary even when a generator produces an entirely ASCII file.
+*.pdf binary

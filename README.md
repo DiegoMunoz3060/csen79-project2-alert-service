@@ -24,6 +24,7 @@ The input can instead be supplied on standard input. `--quiet` suppresses normal
 
 ## Measurements and records
 
+- `ForSubmission/results/`: consolidated M1–M5 CSV and one six-page M2/M3 chart PDF. The corresponding benchmark workload files are in `ForSubmission/workloads/`.
 - `docs/ddr_structure_{1,2,3}_short.pdf`: three design decision records; matching TeX files are included.
 - `benchmarks/results/2026-11-30_quiet-inbox/`: current CSV data, plots, analysis, input fingerprints, run manifest, and prediction record. The earlier `2026-11-30_unified-fair/` run predates the quiet-INBOX fix and is retained for history.
 - `benchmarks/README_DDR.md`: fair counter scope, build commands, and reproduction instructions. `benchmarks/seeds.txt` records workload seeds. The exact generated M2/M3 input files are in `workloads/`.
@@ -31,4 +32,4 @@ The input can instead be supplied on standard input. `--quiet` suppresses normal
 - `logs/`: current Windows sanitizer output and historical GitHub logs; Windows leak-detection limitations are explained in `logs/README.md`.
 - `docs/contributions.md`: contribution statement template; team members still need to fill it in.
 
-The fair benchmark excludes price-index and hash-table internals that cannot be counted comparably on the STL side. Missing counts do not mean zero. M2 alternative scaling, independently verified collision behavior, and full allocator memory have not been measured. Estimates added before this run after earlier measurements are labeled post-informed.
+The fair benchmark excludes price-index and hash-table internals that cannot be counted comparably on the STL side. Missing counts do not mean zero. Independently verified collision behavior and full allocator memory have not been measured. Estimates added before this run after earlier measurements are labeled post-informed.

@@ -24,11 +24,12 @@ The input can instead be supplied on standard input. `--quiet` suppresses normal
 
 ## Measurements and records
 
+- `results/benchmark_results.csv` and `results/benchmark_charts.pdf`: consolidated M1–M5 data and six M2/M3 chart pages; see `results/README.md` for metric and run definitions.
 - `docs/ddr_structure_{1,2,3}_short.pdf`: three design decision records; matching TeX files are included.
-- `benchmarks/results/2026-11-30_quiet-inbox/`: current CSV data, plots, analysis, input fingerprints, run manifest, and prediction record. The earlier `2026-11-30_unified-fair/` run predates the quiet-INBOX fix and is retained for history.
-- `benchmarks/README_DDR.md`: fair counter scope, build commands, and reproduction instructions. `benchmarks/seeds.txt` records workload seeds. The exact generated M2/M3 input files are in `workloads/`.
+- `benchmarks/results/2026-11-30_m2-alternatives/`: new M2 raw data and run manifest. `benchmarks/results/2026-11-30_quiet-inbox/` retains the M1 and M3–M5 source data; `2026-11-30_unified-fair/` is historical.
+- `benchmarks/README_DDR.md`: fair counter scope, build commands, and reproduction instructions. `benchmarks/seeds.txt` records workload seeds. The exact M2, M3 and M4 input files are in `workloads/`.
 - `tests/`: unit and application tests, with input/expected-output fixtures in `tests/scripts/`.
 - `logs/`: current Windows sanitizer output and historical GitHub logs; Windows leak-detection limitations are explained in `logs/README.md`.
 - `docs/contributions.md`: contribution statement template; team members still need to fill it in.
 
-The fair benchmark excludes price-index and hash-table internals that cannot be counted comparably on the STL side. Missing counts do not mean zero. M2 alternative scaling, independently verified collision behavior, and full allocator memory have not been measured. Estimates added before this run after earlier measurements are labeled post-informed.
+The fair benchmark excludes price-index and hash-table internals that cannot be counted comparably on the STL side. Missing counts do not mean zero. Independently verified collision behavior and full allocator memory have not been measured. Estimates added before this run after earlier measurements are labeled post-informed.

@@ -7,6 +7,7 @@
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{2em}
 \newcommand{\src}[2]{\href{../benchmarks/results/2026-11-30_quiet-inbox/#1}{#2}}
+\newcommand{\mnew}[2]{\href{../benchmarks/results/2026-11-30_m2-alternatives/#1}{#2}}
 \begin{document}
 
 \begin{center}{\large\bfseries DDR 1: Hierarchical Topic Store}\end{center}
@@ -42,11 +43,11 @@ M3 rows are ms/replay; M5 rows estimate topic-store bytes per reported topic sub
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}\toprule
 M2 $\mu$s/event & 1k & 10k & 100k & 1m \\\midrule
-W1 & 1.261 & 10.952 & 202.927 & 2833.440 \\
-W2 & 3.794 & 45.542 & 921.438 & 10759.900 \\
-W3 & 0.317 & 3.338 & 67.955 & 799.354 \\
+W1 & 1.335 & 11.756 & 195.934 & 2860.940 \\
+W2 & 4.480 & 47.671 & 894.248 & 10760.000 \\
+W3 & 0.333 & 4.161 & 77.169 & 877.999 \\
 \bottomrule\end{tabular}\end{center}
-M2 has 1,000 timed events per scale after untimed setup. \src{plots/m2_extra_candidates.svg}{Candidate counts}; \src{plots/m2_extra_segment_lookups.svg}{segment lookups}; \src{plots/m2_extra_price_returned.svg}{price returns}; \src{plots/m2_ns_per_op.svg}{Time scaling}; \src{plots/m2_visits.svg}{visits}; \src{plots/m2_comparisons.svg}{comparisons}; \src{plots/m2_moves.svg}{moves}; \src{plots/m2_allocations.svg}{allocations}. Zeros on logarithmic plots are omitted. Internal price-index counters are unavailable under the common scope.
+M2 was rerun for all alternatives (STL trie) on the same four scales; table shows the main configuration ($\mu$s/event), setup excluded. Full timings and topic counters: \mnew{all_results.csv}{combined CSV}; \mnew{benchmark_charts.pdf}{M2/M3 charts}. At one million subscriptions, custom/STL trie event-time ratios for W1/W2/W3 are 1.003/1.001/1.077. M2 and M3 are separate sequential runs; price-index and hash-table internal counters remain unavailable under the common scope.
 M1 W1 PUB topic visits avg/max: custom 630.86/10021, STL 630.86/10021; candidates avg/max 627.89/10018. M4\_TOPIC: custom 5.221 ms, STL 5.426 ms; custom UNSUB subscriber slots avg/max 1.0/1. \src{m1_operations.csv}{M1}; \src{plots/m4_worst.svg}{M4}; \src{m5_memory.csv}{M5}.
 
 \textbf{6. Verdict and limitations.} Custom/STL M3 ratios W1/W2/W3 were 0.872/0.995/0.983; M4 was 0.962. The W1/W2/W3 ratios were within/within/within the post-informed 0.8--1.2 range. W2 candidate counts rise with subscription scale while path lookups remain about the same in this input, consistent with fan-out contributing to scaling; this does not isolate its time. Position-indexed removal examines one subscriber slot per successful M4 removal. These are whole-service timings with non-paired runs; allocator metadata and hash internals remain unmeasured.
