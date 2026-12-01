@@ -27,20 +27,32 @@ def main():
     if 'FAIR_PRICE_COUNTERS:BOOL=ON' not in cache or 'COUNTERS:BOOL=ON' not in cache:
         raise RuntimeError('requires FAIR_PRICE_COUNTERS=ON and COUNTERS=ON')
     original = ROOT / 'benchmarks/results/2026-11-30_quiet-inbox'
-    expected = json.loads((original / 'input-sha256.json').read_text())
     original_manifest = json.loads((original / 'manifest.json').read_text())
-    if sha(exe) != original_manifest['benchmark_harness_sha256']:
-        raise RuntimeError('harness binary differs from prior M3 run')
-    expected_by_name = {path.replace('\\', '/').split('/')[-1]: digest for path, digest in expected.items()}
+    binary_matches = sha(exe) == original_manifest['benchmark_harness_sha256']
+    # The prior run was built on Windows. A clean build on another machine
+    # necessarily has a different executable; record this instead of refusing it.
+    generator = build / ('gen_alerts.exe' if os.name == 'nt' else 'gen_alerts')
+    canonical = json.loads((ROOT / 'benchmarks/m2-canonical-input-sha256.json').read_text(encoding='utf-8'))['files']
     hashes = {}
     for w in ('W1', 'W2', 'W3'):
         for suffix, _ in SCALES:
             path = ROOT / 'workloads' / f'm2_fixed_{w.lower()}_{suffix}.txt'
+            if not path.exists():
+                if not generator.exists():
+                    raise RuntimeError('build the gen_alerts target to regenerate missing M2 inputs')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                subprocess.run([str(generator), '--workload', w, '--subs', str(dict(SCALES)[suffix]),
+                                '--events', '1000', '--seed', '42', '--output', str(path)],
+                               cwd=ROOT, check=True)
             hashes[path.name] = sha(path)
-            if hashes[path.name] != expected_by_name[path.name]:
-                raise RuntimeError(f'input hash mismatch: {path.name}')
+            # Historical input hashes preserve platform-specific CRLF bytes.
+            # Validate the command stream after normalizing line endings.
+            normal = hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+            if normal != canonical[path.name]:
+                raise RuntimeError(f'input command stream mismatch: {path.name}')
     manifest = {'status': 'running', 'created': datetime.datetime.now().astimezone().isoformat(),
-                'harness_sha256': sha(exe), 'input_sha256': hashes, 'runs': a.runs,
+                'harness_sha256': sha(exe), 'binary_matches_prior_m3': binary_matches,
+                'input_sha256': hashes, 'input_canonical_sha256': canonical, 'runs': a.runs,
                 'implementations': IMPLEMENTATIONS, 'protocol': 'one warmup, median of five, quiet, parsed outside timing; event-only after untimed setup; fair topic + price_returned counters',
                 'baseline_m3': '2026-11-30_quiet-inbox; separate prior sequential run'}
     def save(): (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')

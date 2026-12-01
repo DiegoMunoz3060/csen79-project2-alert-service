@@ -4,7 +4,8 @@ Build a separate fair benchmark configuration with C++17, optimization, counters
 
 ```sh
 cmake -S . -B build-ddr -DCMAKE_BUILD_TYPE=Release -DCOUNTERS=ON -DFAIR_PRICE_COUNTERS=ON
-cmake --build build-ddr --target benchmark_harness benchmark_generator
+cmake --build build-ddr --target benchmark_harness benchmark_generator gen_alerts
+cmake --build build-ddr --target generate_workloads workload_m3_w1_100k workload_m3_w2_100k workload_m3_w3_100k
 python benchmarks/run_ddr_suite.py --build-dir build-ddr --output benchmarks/results/UNIQUE_RUN --runs 5
 python benchmarks/plot_ddr_suite.py benchmarks/results/UNIQUE_RUN
 ```
@@ -16,9 +17,9 @@ python benchmarks/run_m2_alternatives.py --build-dir build-ddr --output benchmar
 python benchmarks/package_m2_results.py benchmarks/results/UNIQUE_M2
 ```
 
-The M2 runner requires the exact binary and 12 input hashes from the earlier quiet-INBOX-fixed M3 run. Point `--build-dir` to that retained build: a fresh build can have a different executable hash even from the same source. If that binary is unavailable, rerun the earlier baseline and update the baseline manifest before combining results. The packager requires the M2 matrix to be complete and checks comparable counters across implementations. It labels M2 and prior M3/M4 records as separate runs; the generated CSV and PDF are copied to `results/` for submission.
+The M2 runner regenerates missing inputs using `gen_alerts` and verifies the resulting command streams against `m2-canonical-input-sha256.json`, normalizing CRLF to LF. It records the actual executable hash and whether it matches the earlier Windows run, but does not require a Linux build to have the same binary hash. The packager requires the M2 matrix to be complete and checks comparable counters across implementations. It labels M2 and prior M3/M4 records as separate runs; the generated CSV and PDF can be copied to `results/` for submission. If the compiler or machine differs, rerun M3 too before claiming that M2 and M3 were measured on the same platform.
 
-The runner refuses to reuse an output directory. It replays the same committed input per configuration, fingerprints inputs and selected source files, and retains a run manifest even on failure. It measures W1–W3 replay, four-size event-only scaling, M4_TOPIC removals, M4_PRICE removals, W3 event-only comparisons, a wide-fanout M4_HASH workload, and a subscription-only M4_PRICE_BUILD replay. Timing uses a warmup and the median of five runs, quiet mode, and inputs parsed before timing.
+The runner refuses to reuse an output directory. It replays the same generated input per configuration, fingerprints inputs and selected source files, and retains a run manifest even on failure. It measures W1–W3 replay, four-size event-only scaling, M4_TOPIC removals, M4_PRICE removals, W3 event-only comparisons, a wide-fanout M4_HASH workload, and a subscription-only M4_PRICE_BUILD replay. Timing uses a warmup and the median of five runs, quiet mode, and inputs parsed before timing.
 
 The run manifest contains hashes of source-file bytes as checked out on the measured Windows machine; source line-ending conversion on another platform can change those hashes without changing code semantics. The submission `.gitattributes` preserves workload and generated benchmark-input files byte-for-byte for their recorded input hashes.
 

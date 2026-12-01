@@ -1,0 +1,17 @@
+{
+  "description": "SHA-256 of M2 workload bytes after normalizing CRLF to LF; generated from recorded original inputs",
+  "files": {
+    "m2_fixed_w1_100k.txt": "056021ce90cc8cb0cb7ae0a49f97ba3035dffcbfadd0f24805aae1a7fc963f83",
+    "m2_fixed_w1_10k.txt": "e0baa4b127addcf56e05f1747bb2069d518db506383369b5b0bbfd6cc0ac47db",
+    "m2_fixed_w1_1k.txt": "d70e487d40e2a0a79b22f84ef40924e842e063efb65458d771d7b742995de6a1",
+    "m2_fixed_w1_1m.txt": "c3ed7b18c7dddf670f4ef87a245b575ad98fefd79603f12a6b577f32b5dcb1fb",
+    "m2_fixed_w2_100k.txt": "74b72dc63cd5e5cf873e4cb2b68e901c573083f66ae60bf91584f977173a309d",
+    "m2_fixed_w2_10k.txt": "cd98fcebe4a65dd99dde9053d1db7bdd800c26925aa7ad240ca17de7f67ba01e",
+    "m2_fixed_w2_1k.txt": "1e81351b1caef0568087cf3ede9b6aa71a51a5dd164c53db8c0a6975cf5c5d8c",
+    "m2_fixed_w2_1m.txt": "2c2974f1a390ac1e5b3528e8d6ebd1fba62d6946a0cf2c78de79c05ad871b1e6",
+    "m2_fixed_w3_100k.txt": "6d48e0f3781e8efcbe9bce0e0db701735b4523e8e565f66e44e2625fd5714294",
+    "m2_fixed_w3_10k.txt": "1ed084a6f0083b2bdd561fb2efc63eedc51d650c2034471d70cb45b73e611807",
+    "m2_fixed_w3_1k.txt": "cd4b69bdeec036c37d2c29d5efd490500e65d29c1db024231a459e82322525a5",
+    "m2_fixed_w3_1m.txt": "596e889e0aa36f020a20bf7ca62163f821e056f4d95205fa25ce694129a7d8fe"
+  }
+}
