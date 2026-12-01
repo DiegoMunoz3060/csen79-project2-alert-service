@@ -1,1 +1,18 @@
-# TODO: Add the price-drop rule test input once the command format is finalized.
+# Delivery rule: PRICE strict '<' crossing, highest threshold first,
+# creation-order ties, one-shot removal, and resubscription.
+SUB u1 items/phone below 550.00
+SUB u2 items/phone below 600.00
+SUB u3 items/phone below 600.00
+SUB u4 items/phone below 500.00
+# Landing exactly on 600.00 does NOT trigger below 600.00.
+PRICE items/phone 600.00
+# Dropping to 540.00 crosses 600.00 (u2 then u3) and 550.00 (u1), leaving u4 active.
+PRICE items/phone 540.00
+# Rising back up and dropping again does NOT re-alert removed one-shot subs;
+# dropping to 499.99 triggers u4.
+PRICE items/phone 650.00
+PRICE items/phone 499.99
+# Resubscribing u2 after one-shot removal works on the next drop.
+SUB u2 items/phone below 490.00
+PRICE items/phone 489.99
+HISTORY u2

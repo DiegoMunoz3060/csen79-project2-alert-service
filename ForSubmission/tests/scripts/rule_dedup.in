@@ -1,1 +1,23 @@
-# TODO: Add the deduplication rule test input once the command format is finalized.
+# Delivery rules: D1 00:00 immediate alerts, duplicate SUB replacement,
+# hierarchical prefix deduplication, slash boundaries, and exact-topic UNSUB.
+SUB alice news
+SUB bob news
+SUB bob news/sports at 08:00
+# Exact-topic replacement cancels pending work and switches mode.
+SUB carol news/tech every 2
+PUB news/tech held_before_replace
+SUB carol news/tech
+# news/sportscar matches news (not news/sports); bob gets it immediately.
+PUB news/sportscar Fast car
+# news/sports/soccer matches bob on news/sports (more specific -> held for 08:00)
+# and alice on news (immediate); carol does not match.
+PUB news/sports/soccer Final 2-1
+# carol now receives news/tech immediately; alice also gets it via news.
+PUB news/tech New release
+# Exact-topic UNSUB cancels bob's news/sports pending delivery without removing news.
+UNSUB bob news/sports
+TICK 480
+# bob still receives news after unsubscribing from news/sports.
+PUB news/sports/tennis Match point
+INBOX bob
+INBOX carol

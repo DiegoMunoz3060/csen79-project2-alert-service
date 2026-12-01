@@ -1,1 +1,15 @@
-# TODO: Add expected price-drop output from OUTPUT_FORMAT.md.
+OK SUB u1 items/phone
+OK SUB u2 items/phone
+OK SUB u3 items/phone
+OK SUB u4 items/phone
+ALERT D1 00:00 u2 items/phone price 540.00 below 600.00
+ALERT D1 00:00 u3 items/phone price 540.00 below 600.00
+ALERT D1 00:00 u1 items/phone price 540.00 below 550.00
+ALERT D1 00:00 u4 items/phone price 499.99 below 500.00
+OK SUB u2 items/phone
+ALERT D1 00:00 u2 items/phone price 489.99 below 490.00
+D1 00:00 SUB items/phone below 600.00
+D1 00:00 ALERT items/phone price 540.00 below 600.00
+D1 00:00 SUB items/phone below 490.00
+D1 00:00 ALERT items/phone price 489.99 below 490.00
+END

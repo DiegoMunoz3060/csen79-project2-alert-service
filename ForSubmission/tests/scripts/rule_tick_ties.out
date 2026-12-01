@@ -1,1 +1,13 @@
-# TODO: Add expected TICK tie-ordering output from OUTPUT_FORMAT.md.
+OK SUB a news
+TIME D1 01:00
+OK SUB b news
+TIME D1 02:00
+OK SUB c news
+ALERT D1 04:00 b news msg1
+ALERT D1 04:00 b news msg2
+ALERT D1 04:00 a news msg1
+ALERT D1 04:00 a news msg2
+TIME D1 04:00
+ALERT D2 02:00 c news msg1
+ALERT D2 02:00 c news msg2
+TIME D2 02:00

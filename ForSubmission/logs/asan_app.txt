@@ -1,15 +1,15 @@
 === impl=main ===
-STATS topics: comparisons=4 visits=16 allocations=0 moves=4 candidates=10
+STATS topics: comparisons=10 visits=51 allocations=12 moves=0 candidates=10 child_entries_created=6 match_buffer_resizes=1 segment_lookups=25 subscriber_buffer_resizes=5 subscriber_slots=12 subscription_id_lookups=8
 STATS prices: comparisons=17 visits=12 allocations=2 moves=1 returned=3
 STATS scheduler: comparisons=0 visits=7 allocations=0 moves=9 pops=4 pushes=5
 STATS inbox: comparisons=0 visits=5 allocations=0 moves=12
 === impl=alt ===
-STATS topics: comparisons=2 visits=14 allocations=0 moves=2 candidates=10
+STATS topics: comparisons=10 visits=51 allocations=17 moves=10 candidates=10 child_entries_created=6 match_buffer_resizes=3 segment_lookups=25 subscriber_buffer_resizes=5 subscriber_slots=12 subscription_id_lookups=8
 STATS prices: comparisons=20 visits=19 allocations=2 moves=2 returned=3
 STATS scheduler: comparisons=0 visits=7 allocations=0 moves=9 pops=4 pushes=5
 STATS inbox: comparisons=0 visits=5 allocations=0 moves=12
 === impl=stl ===
-STATS topics: comparisons=2 visits=14 allocations=0 moves=2 candidates=10
-STATS prices: comparisons=20 visits=13 allocations=2 moves=1 returned=3
+STATS topics: comparisons=10 visits=51 allocations=17 moves=10 candidates=10 child_entries_created=6 match_buffer_resizes=3 segment_lookups=25 subscriber_buffer_resizes=5 subscriber_slots=12 subscription_id_lookups=8
+STATS prices: comparisons=23 visits=13 allocations=2 moves=1 returned=3
 STATS scheduler: comparisons=0 visits=7 allocations=0 moves=9 pops=4 pushes=5
 STATS inbox: comparisons=0 visits=5 allocations=0 moves=12

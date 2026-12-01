@@ -1,1 +1,17 @@
-# TODO: Add the TICK tie-ordering rule test input once the command format is finalized.
+# Delivery rules: scheduled at/every batching in publish order,
+# silent no-op ticks, at current-minute waiting until next day,
+# and equal-deadline tie-breaking by scheduling order.
+SUB a news every 2
+TICK 60
+SUB b news every 3
+# Advance to D1 02:00: 'a' has nothing held (silent no-op) and reschedules for D1 04:00
+# AFTER 'b' was already scheduled for D1 04:00 at D1 01:00.
+TICK 60
+# Subscribing 'at 02:00' at D1 02:00 waits until D2 02:00.
+SUB c news at 02:00
+PUB news msg1
+PUB news msg2
+# At D1 04:00, 'b' fires before 'a' (scheduling order), each delivering msg1 then msg2.
+TICK 120
+# Advance to D2 02:00: 'c' delivers msg1 then msg2 stamped D2 02:00.
+TICK 1320

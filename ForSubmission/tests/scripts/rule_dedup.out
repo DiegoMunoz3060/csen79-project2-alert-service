@@ -1,1 +1,24 @@
-# TODO: Add expected deduplication output from OUTPUT_FORMAT.md.
+OK SUB alice news
+OK SUB bob news
+OK SUB bob news/sports
+OK SUB carol news/tech
+ALERT D1 00:00 alice news/tech held_before_replace
+ALERT D1 00:00 bob news/tech held_before_replace
+OK SUB carol news/tech
+ALERT D1 00:00 alice news/sportscar Fast car
+ALERT D1 00:00 bob news/sportscar Fast car
+ALERT D1 00:00 alice news/sports/soccer Final 2-1
+ALERT D1 00:00 alice news/tech New release
+ALERT D1 00:00 bob news/tech New release
+ALERT D1 00:00 carol news/tech New release
+OK UNSUB bob news/sports
+TIME D1 08:00
+ALERT D1 08:00 alice news/sports/tennis Match point
+ALERT D1 08:00 bob news/sports/tennis Match point
+ALERT D1 00:00 bob news/tech held_before_replace
+ALERT D1 00:00 bob news/sportscar Fast car
+ALERT D1 00:00 bob news/tech New release
+ALERT D1 08:00 bob news/sports/tennis Match point
+END
+ALERT D1 00:00 carol news/tech New release
+END
