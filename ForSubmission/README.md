@@ -1,7 +1,5 @@
 # CSEN 79 Project 2: Subscription Alert Service
 
-This directory contains the submission snapshot with the quiet-INBOX fix and the benchmark rerun. See [submission status](SUBMISSION_STATUS.md) for the remaining leak-check and team-material requirements.
-
 ## Build and test
 
 Requires CMake 3.16 or later and a C++17 compiler. The default Release configuration uses `-O2 -Wall -Wextra`.
